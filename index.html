@@ -543,9 +543,27 @@
 
     /* MEDIA QUERY SMARTPHONE */
     @media (max-width: 900px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #app {
+        width: 100%;
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
       .slides-wrap, .hud-overlay { display: none !important; }
-      #mobile-view { display: flex; }
-      .top-banner { padding: 8px 10px; gap: 6px; }
+      .top-banner {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        padding: 8px 10px;
+        gap: 6px;
+      }
       .title-block h1 { font-size: 0.92rem; }
       .title-block .date-sub { font-size: 0.66rem; }
       .weather-block { padding: 4px 7px; gap: 5px; }
@@ -555,6 +573,34 @@
       .clock-block { padding: 4px 7px; }
       #relogio { font-size: 0.88rem; }
       #mode-pill { font-size: 0.52rem; }
+
+      #mobile-view {
+        display: flex;
+        flex: none;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        padding: 10px 12px 28px;
+        gap: 10px;
+      }
+      .mobile-age-bar {
+        position: sticky;
+        top: 48px;
+        z-index: 15;
+        background: #d4f3eb;
+        padding: 4px 0;
+      }
+      .mobile-card {
+        flex: none;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+      }
+      .mobile-list {
+        flex: none;
+        height: auto;
+        overflow: visible;
+      }
     }
   </style>
 </head>
@@ -686,7 +732,7 @@
     const FIRESTORE_DOC_PATH = ["lazer", "semana_v4"];
     const STORAGE_KEY = "gh_lazer_semana_v4";
     const MAX_FIRESTORE_BYTES = 950_000;
-    const WEATHER_COORDS = { lat: -22.5986, lon: -47.5153 }; // Águas de São Pedro, SP
+    const WEATHER_COORDS = { lat: -22.5986, lon: -47.5153 };
     const DAYS = [
       { key: "seg", label: "Seg", full: "Segunda-feira" },
       { key: "ter", label: "Ter", full: "Terça-feira" },
@@ -744,9 +790,7 @@
         document.getElementById("weather-temp").textContent = `${temp}°`;
         const minmax = (!Number.isNaN(max) && !Number.isNaN(min)) ? ` • ${min}°/${max}°` : "";
         document.getElementById("weather-meta").textContent = `Águas de São Pedro • ${info.label}${minmax}`;
-      } catch {
-        // Falha silenciosa para não afetar a exibição da TV
-      }
+      } catch {}
     }
 
     function escapeHtml(str) {

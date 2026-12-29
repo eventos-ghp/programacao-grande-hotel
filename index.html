@@ -685,6 +685,7 @@
 
     const FIRESTORE_DOC_PATH = ["lazer", "semana_v4"];
     const STORAGE_KEY = "gh_lazer_semana_v4";
+    const MAX_FIRESTORE_BYTES = 950_000;
     const WEATHER_COORDS = { lat: -22.5986, lon: -47.5153 }; // Águas de São Pedro, SP
     const DAYS = [
       { key: "seg", label: "Seg", full: "Segunda-feira" },
@@ -792,6 +793,28 @@
       });
       return { mode: "auto", manualDay: "seg", highlightColor: "#16a34a", rainMode: { active: false, dayKey: getRealDayKey() }, sol, chuva };
     }
+    function sanitizeForFirestore(value) {
+      if (value === null || value === undefined) return "";
+      if (typeof value === "function" || typeof value === "symbol") return undefined;
+      if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+      if (typeof value === "boolean" || typeof value === "string") return value;
+      if (Array.isArray(value)) {
+        return value.map(item => {
+          const cleaned = sanitizeForFirestore(item);
+          return cleaned === undefined ? null : cleaned;
+        });
+      }
+      if (typeof value === "object") {
+        if (value instanceof Element || value instanceof Event || value instanceof Node) return undefined;
+        const out = {};
+        Object.keys(value).forEach(key => {
+          const cleaned = sanitizeForFirestore(value[key]);
+          if (cleaned !== undefined) out[key] = cleaned;
+        });
+        return out;
+      }
+      return String(value);
+    }
     function normalizeWeek(raw) {
       const def = createDefaultWeek();
       if (!raw || typeof raw !== "object") return def;
@@ -800,6 +823,29 @@
       merged.rainMode = merged.rainMode || { active: false, dayKey: getRealDayKey() };
       merged.sol = merged.sol || def.sol;
       merged.chuva = merged.chuva || def.chuva;
+      DAYS.forEach(d => {
+        ["sol", "chuva"].forEach(w => {
+          const dayObj = merged[w]?.[d.key];
+          if (!dayObj || typeof dayObj !== "object" || Array.isArray(dayObj)) {
+            merged[w][d.key] = createEmptyDay(`Programação — ${d.full}`, w === "chuva" ? "Chuva" : "Sol");
+          } else {
+            const base = createEmptyDay(`Programação — ${d.full}`, w === "chuva" ? "Chuva" : "Sol");
+            merged[w][d.key] = {
+              ...base,
+              ...dayObj,
+              logosCustom: { ...base.logosCustom, ...(dayObj.logosCustom || {}) },
+              grupos: {
+                mini: { ...base.grupos.mini, ...(dayObj.grupos?.mini || {}), itens: Array.isArray(dayObj.grupos?.mini?.itens) ? dayObj.grupos.mini.itens : [] },
+                adolescentes: { ...base.grupos.adolescentes, ...(dayObj.grupos?.adolescentes || {}), itens: Array.isArray(dayObj.grupos?.adolescentes?.itens) ? dayObj.grupos.adolescentes.itens : [] },
+                muvuca: { ...base.grupos.muvuca, ...(dayObj.grupos?.muvuca || {}), itens: Array.isArray(dayObj.grupos?.muvuca?.itens) ? dayObj.grupos.muvuca.itens : [] },
+                adultos: { ...base.grupos.adultos, ...(dayObj.grupos?.adultos || {}), itens: Array.isArray(dayObj.grupos?.adultos?.itens) ? dayObj.grupos.adultos.itens : [] }
+              },
+              destaques: Array.isArray(dayObj.destaques) ? dayObj.destaques : [],
+              extras: Array.isArray(dayObj.extras) ? dayObj.extras : []
+            };
+          }
+        });
+      });
       return merged;
     }
 
@@ -825,10 +871,11 @@
           renderTab();
         }
       }
-    }, err => { console.error("Firestore onSnapshot:", err); });
+    }, err => { console.error("Firestore onSnapshot:", err.code || "", err.message || err); });
 
     async function persistWeek(remoteToo = true) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(week)); } catch {
+      const payload = sanitizeForFirestore(normalizeWeek(JSON.parse(JSON.stringify(week))));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {
         alert("Limite de armazenamento local atingido.");
         return false;
       }
@@ -837,12 +884,17 @@
           alert("Salvo localmente. Faça login no Firebase Auth para sincronizar com a TV.");
           return false;
         }
+        const byteSize = new Blob([JSON.stringify(payload)]).size;
+        if (byteSize > MAX_FIRESTORE_BYTES) {
+          alert(`Salvo localmente, mas os dados passaram do limite de 1 MiB do Firestore (~${Math.round(byteSize / 1024)} KB). Remova ou comprima imagens das Telas Extras.`);
+          return false;
+        }
         try {
           isRemoteSave = true;
-          await setDoc(docRef, week);
+          await setDoc(docRef, payload, { merge: true });
         } catch (err) {
-          console.error("Firestore setDoc:", err);
-          alert("Salvo localmente, mas houve erro ao gravar no Firestore (verifique regras/autenticação).");
+          console.error("Firestore setDoc:", err.code || "", err.message || err);
+          alert(`Salvo localmente, mas houve erro ao gravar no Firestore (${err.code || "erro"}).`);
           return false;
         } finally {
           setTimeout(() => { isRemoteSave = false; }, 350);
@@ -1205,8 +1257,8 @@
     function removeItem(btn) { getEditorDayData().grupos[btn.dataset.grp].itens.splice(Number(btn.dataset.idx), 1); renderTab(); }
     function onLogoImg(key, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_500_000, 520, 140, 0.88, r => { getEditorDayData().logosCustom[key] = r; renderTab(); }); }
     function onDestaqueImg(i, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_000_000, 480, 480, 0.86, r => { getEditorDayData().destaques[i].img = r; renderTab(); }); }
-    function onExtraImg(i, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 2_500_000, 3840, 2160, 0.94, r => { getEditorDayData().extras[i].img = r; renderTab(); }); }
-    function onBgImg(ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 2_000_000, 1920, 1080, 0.85, r => { getEditorDayData().bgImage = r; renderTab(); applyBackground(getEditorDayData()); }); }
+    function onExtraImg(i, ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1600, 900, 0.78, r => { getEditorDayData().extras[i].img = r; renderTab(); }); }
+    function onBgImg(ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1920, 1080, 0.75, r => { getEditorDayData().bgImage = r; renderTab(); applyBackground(getEditorDayData()); }); }
 
     function downloadCSVTemplate() {
       const lines = ["dia;clima;faixa;hora;atividade;local;obs", "seg;sol;mini;10:00;Encontro com Tios;Frente ao Hotel;", "seg;chuva;mini;10:00;Caça ao Tesouro;Salão de Jogos;", "seg;sol;adultos;10:00;Clínica de Tênis;Quadras de Tênis;Vagas limitadas"];
@@ -1252,7 +1304,7 @@
 
     Object.assign(window, {
       changeMode: m => { week.mode = m; render(true); },
-      toggleRainMode, closeAuthModal, submitEditorLogin, logoutEditor, closeEditor, selectEditorDay, duplicateDay, switchTab,
+      toggleRainMode, closeAuthModal, submitEditorLogin, logoutEditor, closeEditor, selectEditorDay, duplicateDay, switchTab, renderTab,
       selectMobileGroup: g => { mobileGroup = g; document.querySelectorAll(".m-age-btn").forEach(b => b.classList.toggle("active", b.dataset.group === g)); renderMobile(); },
       removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
       getEditorDayData, applyHighlightColor, render

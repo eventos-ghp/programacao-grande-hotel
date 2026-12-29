@@ -98,27 +98,10 @@
       padding: clamp(3px, 0.45vh, 6px) clamp(9px, 1vw, 15px);
       box-shadow: 3px 3px 0 var(--border);
     }
-    .weather-icon {
-      font-size: clamp(1.2rem, 1.9vw, 2.1rem);
-      line-height: 1;
-    }
-    .weather-info {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.08;
-    }
-    .weather-temp {
-      font-size: clamp(0.95rem, 1.45vw, 1.7rem);
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #111827;
-    }
-    .weather-meta {
-      font-size: clamp(0.56rem, 0.68vw, 0.8rem);
-      font-weight: 700;
-      color: #164e57;
-      white-space: nowrap;
-    }
+    .weather-icon { font-size: clamp(1.2rem, 1.9vw, 2.1rem); line-height: 1; }
+    .weather-info { display: flex; flex-direction: column; line-height: 1.08; }
+    .weather-temp { font-size: clamp(0.95rem, 1.45vw, 1.7rem); font-weight: 900; font-variant-numeric: tabular-nums; color: #111827; }
+    .weather-meta { font-size: clamp(0.56rem, 0.68vw, 0.8rem); font-weight: 700; color: #164e57; white-space: nowrap; }
 
     .clock-block {
       text-align: right;
@@ -128,20 +111,8 @@
       padding: clamp(3px, 0.45vh, 6px) clamp(8px, 1vw, 18px);
       box-shadow: 3px 3px 0 var(--border);
     }
-    #relogio {
-      font-size: clamp(0.98rem, 1.6vw, 1.95rem);
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      color: #111827;
-    }
-    #mode-pill {
-      font-size: clamp(0.55rem, 0.62vw, 0.74rem);
-      font-weight: 800;
-      color: #164e57;
-      text-transform: uppercase;
-      margin-top: 1px;
-    }
+    #relogio { font-size: clamp(0.98rem, 1.6vw, 1.95rem); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; color: #111827; }
+    #mode-pill { font-size: clamp(0.55rem, 0.62vw, 0.74rem); font-weight: 800; color: #164e57; text-transform: uppercase; margin-top: 1px; }
 
     /* ÁREA DOS SLIDES (TV) */
     .slides-wrap {
@@ -161,7 +132,7 @@
     }
     .slide.active { opacity: 1; pointer-events: auto; }
 
-    /* VISÃO SMARTPHONE (só visível em telas <= 900px) */
+    /* VISÃO SMARTPHONE */
     #mobile-view {
       display: none;
       position: relative;
@@ -170,8 +141,32 @@
       min-height: 0;
       flex-direction: column;
       padding: 10px 12px 14px;
-      gap: 10px;
+      gap: 8px;
       overflow: hidden;
+    }
+    .mobile-days-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+    .mobile-days-bar::-webkit-scrollbar { display: none; }
+    .m-day-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: #111827;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .m-day-btn.active {
+      background: #0f172a;
+      color: #facc15;
     }
     .mobile-age-bar {
       display: grid;
@@ -191,10 +186,7 @@
       cursor: pointer;
       box-shadow: 2px 2px 0 rgba(17,24,39,0.14);
     }
-    .m-age-btn.active {
-      background: #164e57;
-      color: #facc15;
-    }
+    .m-age-btn.active { background: #164e57; color: #facc15; }
     .mobile-card {
       background: rgba(255,255,255,0.97);
       border: 2.5px solid var(--border);
@@ -236,116 +228,32 @@
 
     /* Modo tela cheia puro para telas extras */
     #app.extra-mode #custom-bg-layer,
-    #app.extra-mode .top-banner {
-      display: none;
-    }
+    #app.extra-mode .top-banner { display: none; }
     #app.extra-mode .slides-wrap,
-    #app.extra-mode .slide {
-      inset: 0;
-      padding: 0;
-    }
-    #app.extra-mode .extra-img-wrap {
-      border: none;
-      border-radius: 0;
-      background: #000000;
-    }
-    #app.extra-mode .extra-img-wrap img {
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: cover;
-    }
+    #app.extra-mode .slide { inset: 0; padding: 0; }
+    #app.extra-mode .extra-img-wrap { border: none; border-radius: 0; background: #000000; }
+    #app.extra-mode .extra-img-wrap img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; }
 
     /* 4 Janelas + Destaques */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
-      gap: clamp(8px, 0.95vw, 16px);
-      height: 100%;
-      width: 100%;
-    }
-    .quads-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: clamp(6px, 0.75vw, 12px);
-      height: 100%;
-      min-height: 0;
-    }
+    .main-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: clamp(8px, 0.95vw, 16px); height: 100%; width: 100%; }
+    .quads-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: clamp(6px, 0.75vw, 12px); height: 100%; min-height: 0; }
     .window-card {
       background: rgba(255, 255, 255, 0.96);
       border: 3px solid var(--border);
       border-radius: 6px;
       padding: clamp(4px, 0.5vh, 7px) clamp(6px, 0.7vw, 10px);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
+      display: flex; flex-direction: column; min-height: 0; overflow: hidden;
       box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14);
     }
-
-    .brand-head {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: clamp(26px, 3.5vh, 44px);
-      border-bottom: 2px solid #d1d5db;
-      padding-bottom: 2px;
-      margin-bottom: 3px;
-      flex-shrink: 0;
-    }
-    .brand-head svg {
-      height: 100%;
-      max-height: 40px;
-      width: auto;
-      max-width: 100%;
-      display: block;
-    }
-    .brand-head img.custom-brand-img {
-      max-height: 38px;
-      max-width: 100%;
-      object-fit: contain;
-    }
-
-    .window-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-bottom: 2px solid #d1d5db;
-      padding-bottom: 3px;
-      margin-bottom: 4px;
-      flex-shrink: 0;
-    }
+    .brand-head { display: flex; align-items: center; justify-content: center; min-height: clamp(26px, 3.5vh, 44px); border-bottom: 2px solid #d1d5db; padding-bottom: 2px; margin-bottom: 3px; flex-shrink: 0; }
+    .brand-head svg { height: 100%; max-height: 40px; width: auto; max-width: 100%; display: block; }
+    .brand-head img.custom-brand-img { max-height: 38px; max-width: 100%; object-fit: contain; }
+    .window-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #d1d5db; padding-bottom: 3px; margin-bottom: 4px; flex-shrink: 0; }
     .hdr-destaques { color: #111827; text-transform: uppercase; font-size: clamp(0.95rem, 1.3vw, 1.5rem); font-weight: 900; }
-
-    .rows {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1px;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
+    .rows { display: flex; flex-direction: column; justify-content: space-between; gap: 1px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
     .rows::-webkit-scrollbar { display: none; }
-    .row {
-      display: grid;
-      grid-template-columns: 16px clamp(40px, 3.6vw, 58px) 1fr;
-      align-items: center;
-      gap: 4px;
-      padding: 1px 4px;
-      border-radius: 3px;
-      font-size: clamp(0.66rem, 0.84vw, 1.02rem);
-      line-height: 1.14;
-      border: 1px solid transparent;
-    }
-    .row.dense {
-      font-size: clamp(0.6rem, 0.75vw, 0.92rem);
-      line-height: 1.09;
-      padding: 0.5px 4px;
-    }
+    .row { display: grid; grid-template-columns: 16px clamp(40px, 3.6vw, 58px) 1fr; align-items: center; gap: 4px; padding: 1px 4px; border-radius: 3px; font-size: clamp(0.66rem, 0.84vw, 1.02rem); line-height: 1.14; border: 1px solid transparent; }
+    .row.dense { font-size: clamp(0.6rem, 0.75vw, 0.92rem); line-height: 1.09; padding: 0.5px 4px; }
     .row .chk { font-weight: 900; text-align: center; color: #cbd5e1; }
     .row .hr { font-weight: 800; font-variant-numeric: tabular-nums; }
     .row .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -355,157 +263,48 @@
     .row.done .chk { color: var(--ok); }
     .row.active { background: var(--hl-bg); border-color: var(--hl-border); font-weight: 800; color: #111827; }
     .row.active .chk { color: var(--hl-border); }
-    .footnote {
-      font-size: clamp(0.56rem, 0.66vw, 0.8rem);
-      font-weight: 700;
-      color: #374151;
-      text-align: left;
-      margin-top: 2px;
-      padding-top: 2px;
-      border-top: 1px dashed #cbd5e1;
-      flex-shrink: 0;
-      line-height: 1.15;
-    }
+    .footnote { font-size: clamp(0.56rem, 0.66vw, 0.8rem); font-weight: 700; color: #374151; text-align: left; margin-top: 2px; padding-top: 2px; border-top: 1px dashed #cbd5e1; flex-shrink: 0; line-height: 1.15; }
     .footnote-item { display: inline; margin-right: 10px; }
 
-    .highlights-panel {
-      background: rgba(255, 255, 255, 0.96);
-      border: 3px solid var(--border);
-      border-radius: 6px;
-      padding: clamp(6px, 0.8vh, 11px) clamp(8px, 0.9vw, 13px);
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      min-height: 0;
-      box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14);
-    }
-    .hl-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: clamp(5px, 0.55vw, 10px);
-      flex: 1;
-      min-height: 0;
-      margin-top: 4px;
-    }
-    .hl-box {
-      border: 2px solid #e5e7eb;
-      border-radius: 10px;
-      padding: clamp(4px, 0.45vw, 7px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 2px;
-      position: relative;
-      background: #fafafa;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .hl-icon {
-      width: clamp(34px, 4vw, 72px);
-      height: clamp(34px, 4vw, 72px);
-      border-radius: 12px;
-      background: #e6f4f1;
-      border: 2px solid #135d66;
-      color: #135d66;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
+    .highlights-panel { background: rgba(255, 255, 255, 0.96); border: 3px solid var(--border); border-radius: 6px; padding: clamp(6px, 0.8vh, 11px) clamp(8px, 0.9vw, 13px); display: flex; flex-direction: column; height: 100%; min-height: 0; box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14); }
+    .hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: clamp(5px, 0.55vw, 10px); flex: 1; min-height: 0; margin-top: 4px; }
+    .hl-box { border: 2px solid #e5e7eb; border-radius: 10px; padding: clamp(4px, 0.45vw, 7px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; position: relative; background: #fafafa; min-height: 0; overflow: hidden; }
+    .hl-icon { width: clamp(34px, 4vw, 72px); height: clamp(34px, 4vw, 72px); border-radius: 12px; background: #e6f4f1; border: 2px solid #135d66; color: #135d66; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
     .hl-icon svg { width: 62%; height: 62%; }
     .hl-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .hl-name {
-      font-size: clamp(0.68rem, 0.84vw, 1.02rem);
-      font-weight: 800;
-      line-height: 1.08;
-      white-space: pre-line;
-    }
-    .hl-meta {
-      font-size: clamp(0.6rem, 0.72vw, 0.88rem);
-      font-weight: 600;
-      color: #374151;
-      line-height: 1.1;
-      white-space: pre-line;
-    }
-    .hl-tag {
-      position: absolute; top: 4px; right: 4px;
-      font-size: clamp(0.55rem, 0.64vw, 0.76rem); font-weight: 900;
-      padding: 2px 6px; border-radius: 999px; display: none;
-    }
+    .hl-name { font-size: clamp(0.68rem, 0.84vw, 1.02rem); font-weight: 800; line-height: 1.08; white-space: pre-line; }
+    .hl-meta { font-size: clamp(0.6rem, 0.72vw, 0.88rem); font-weight: 600; color: #374151; line-height: 1.1; white-space: pre-line; }
+    .hl-tag { position: absolute; top: 4px; right: 4px; font-size: clamp(0.55rem, 0.64vw, 0.76rem); font-weight: 900; padding: 2px 6px; border-radius: 999px; display: none; }
     .hl-box.done { opacity: 0.65; background: #f3f4f6; }
     .hl-box.done .hl-tag { display: block; background: var(--ok); color: #fff; }
     .hl-box.active { background: var(--hl-bg); border-color: var(--hl-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-border) 28%, transparent); }
     .hl-box.active .hl-tag { display: block; background: var(--hl-border); color: #fff; }
 
-    /* Slides Extras (Imagem) */
-    .extra-img-wrap {
-      height: 100%; width: 100%;
-      background: rgba(17, 24, 39, 0.88);
-      border: 3px solid var(--border);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
+    /* Slides Extras */
+    .extra-img-wrap { height: 100%; width: 100%; background: rgba(17, 24, 39, 0.88); border: 3px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .extra-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
     .extra-empty { color: #e5e7eb; text-align: center; font-size: clamp(1rem, 1.8vw, 2rem); font-weight: 700; padding: 24px; }
 
-    /* Sinalização discreta das telas no canto inferior direito + Barra de carregamento */
-    .hud-overlay {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
-    }
-    .slide-indicators {
-      display: flex; gap: 5px; align-items: center;
-      margin-right: clamp(10px, 1.2vw, 22px);
-      background: rgba(17, 24, 39, 0.34);
-      padding: 2px 7px;
-      border-radius: 999px;
-      backdrop-filter: blur(2px);
-    }
+    /* HUD */
+    .hud-overlay { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .slide-indicators { display: flex; gap: 5px; align-items: center; margin-right: clamp(10px, 1.2vw, 22px); background: rgba(17, 24, 39, 0.34); padding: 2px 7px; border-radius: 999px; backdrop-filter: blur(2px); }
     .ind-pill { height: 5px; width: 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.42); transition: all 0.25s ease; }
     .ind-pill.active { width: 24px; background: rgba(250, 204, 21, 0.9); }
     .progress-track { width: 100%; height: 4px; background: rgba(17, 24, 39, 0.25); }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #facc15, #14b8a6); transition: width 0.12s linear; }
 
-    /* MODAL DE LOGIN FIREBASE AUTH */
-    #auth-modal {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
-      display: none; align-items: center; justify-content: center; z-index: 2500; padding: 16px;
-    }
+    /* AUTH MODAL */
+    #auth-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; z-index: 2500; padding: 16px; }
     #auth-modal.open { display: flex; }
-    .auth-card {
-      width: min(400px, 92vw);
-      background: #fff;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .auth-card { width: min(400px, 92vw); background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 10px; }
     .auth-card h2 { font-size: 1.15rem; color: #164e57; }
-    .auth-card input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.98rem;
-    }
+    .auth-card input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.98rem; }
     .auth-err { color: #dc2626; font-size: 0.85rem; font-weight: 700; min-height: 18px; }
 
     /* EDITOR */
-    #editor {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
-      display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
-    }
+    #editor { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
     #editor.open { display: flex; }
-    .ed-window {
-      width: min(1160px, 96vw); height: min(90vh, 860px);
-      background: #ffffff; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
-    }
+    .ed-window { width: min(1160px, 96vw); height: min(90vh, 860px); background: #ffffff; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
     .ed-top { background: #164e57; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .ed-daybar { display: flex; flex-direction: column; gap: 7px; padding: 10px 14px; background: #e2e8f0; }
     .ed-dayrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -520,15 +319,8 @@
     .ed-row { display: grid; grid-template-columns: 92px 1.2fr 1fr 76px 40px; gap: 8px; align-items: center; }
     .ed-note-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; color: #334155; cursor: pointer; user-select: none; }
     .ed-note-input { width: 100%; padding: 6px 9px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 0.84rem; background: #fff; }
-    .ed-row input, .ed-card input, .ed-card select, .ed-card textarea {
-      padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.88rem;
-    }
-    .hl-multi-ta {
-      resize: none;
-      min-height: 34px;
-      line-height: 1.25;
-      overflow: hidden;
-    }
+    .ed-row input, .ed-card input, .ed-card select, .ed-card textarea { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.88rem; }
+    .hl-multi-ta { resize: none; min-height: 34px; line-height: 1.25; overflow: hidden; }
     .ed-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
     .preview-thumb { max-height: 90px; max-width: 190px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 6px; background: #e2e8f0; }
     .ed-foot { padding: 10px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -543,27 +335,10 @@
 
     /* MEDIA QUERY SMARTPHONE */
     @media (max-width: 900px) {
-      html, body {
-        height: auto;
-        min-height: 100%;
-        overflow-x: hidden;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-      #app {
-        width: 100%;
-        height: auto;
-        min-height: 100dvh;
-        overflow: visible;
-      }
+      html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+      #app { width: 100%; height: auto; min-height: 100dvh; overflow: visible; }
       .slides-wrap, .hud-overlay { display: none !important; }
-      .top-banner {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        padding: 8px 10px;
-        gap: 6px;
-      }
+      .top-banner { position: sticky; top: 0; z-index: 20; padding: 8px 10px; gap: 6px; }
       .title-block h1 { font-size: 0.92rem; }
       .title-block .date-sub { font-size: 0.66rem; }
       .weather-block { padding: 4px 7px; gap: 5px; }
@@ -573,34 +348,11 @@
       .clock-block { padding: 4px 7px; }
       #relogio { font-size: 0.88rem; }
       #mode-pill { font-size: 0.52rem; }
-
-      #mobile-view {
-        display: flex;
-        flex: none;
-        height: auto;
-        min-height: 0;
-        overflow: visible;
-        padding: 10px 12px 28px;
-        gap: 10px;
-      }
-      .mobile-age-bar {
-        position: sticky;
-        top: 48px;
-        z-index: 15;
-        background: #d4f3eb;
-        padding: 4px 0;
-      }
-      .mobile-card {
-        flex: none;
-        height: auto;
-        min-height: 0;
-        overflow: visible;
-      }
-      .mobile-list {
-        flex: none;
-        height: auto;
-        overflow: visible;
-      }
+      #mobile-view { display: flex; flex: none; height: auto; min-height: 0; overflow: visible; padding: 10px 12px 28px; gap: 8px; }
+      .mobile-days-bar { position: sticky; top: 48px; z-index: 16; background: #d4f3eb; padding: 4px 2px; border-radius: 10px; }
+      .mobile-age-bar { position: sticky; top: 84px; z-index: 15; background: #d4f3eb; padding: 4px 0; }
+      .mobile-card { flex: none; height: auto; min-height: 0; overflow: visible; }
+      .mobile-list { flex: none; height: auto; overflow: visible; }
     }
   </style>
 </head>
@@ -631,8 +383,9 @@
     <!-- TV -->
     <div class="slides-wrap" id="slides-wrap"></div>
 
-    <!-- SMARTPHONE (somente dia de hoje + seletor de faixa etária) -->
+    <!-- SMARTPHONE -->
     <main id="mobile-view">
+      <div class="mobile-days-bar" id="mobile-days-bar"></div>
       <div class="mobile-age-bar" id="mobile-age-bar">
         <button class="m-age-btn active" data-group="mini" onclick="selectMobileGroup('mini')">Mini Clube</button>
         <button class="m-age-btn" data-group="muvuca" onclick="selectMobileGroup('muvuca')">Muvuca</button>
@@ -677,7 +430,7 @@
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <label style="font-size:0.86rem; font-weight:700;">Modo:
             <select id="mode-select" onchange="changeMode(this.value)" style="padding:5px 8px; border-radius:6px; border:none; font-weight:700;">
-              <option value="auto">Automático (vira na meia-noite)</option>
+              <option value="auto">Automático (com atraso)</option>
               <option value="manual">Manual (selecionar dia)</option>
             </select>
           </label>
@@ -696,6 +449,7 @@
         <button class="ed-tab" data-tab="adultos" onclick="switchTab('adultos')">Adultos</button>
         <button class="ed-tab" data-tab="destaques" onclick="switchTab('destaques')">Destaques</button>
         <button class="ed-tab" data-tab="extras" onclick="switchTab('extras')">Telas Extras</button>
+        <button class="ed-tab" data-tab="mobileDays" onclick="switchTab('mobileDays')">Dias no Celular</button>
         <button class="ed-tab" data-tab="tempos" onclick="switchTab('tempos')">Tempos / Fundo / Hora</button>
       </div>
 
@@ -808,9 +562,24 @@
       const mix = c => Math.round(c * 0.22 + 255 * 0.78);
       return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
     }
-    function getRealDayKey() {
-      const wd = new Date().toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Sao_Paulo" }).toLowerCase();
+    function getCalendarDayKey(dateObj = new Date()) {
+      const wd = dateObj.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Sao_Paulo" }).toLowerCase();
       return ({ mon: "seg", tue: "ter", wed: "qua", thu: "qui", fri: "sex", sat: "sab", sun: "dom" })[wd] || "seg";
+    }
+    function getEffectiveDayKey(dateObj = new Date()) {
+      const delayHours = Math.max(0, Math.min(12, Number(week?.rolloverDelayHours) || 0));
+      const shifted = new Date(dateObj.getTime() - delayHours * 3600 * 1000);
+      return getCalendarDayKey(shifted);
+    }
+    function getOvernightCutoffMin() {
+      const raw = Number(week?.overnightCutoffMin);
+      return Number.isFinite(raw) ? Math.max(0, Math.min(600, raw)) : 360; // até 06:00 por padrão
+    }
+    function toTimelineMin(hhmm) {
+      const [h, m] = (hhmm || "00:00").split(":").map(Number);
+      const total = (h || 0) * 60 + (m || 0);
+      const cutoff = getOvernightCutoffMin();
+      return total < cutoff ? total + 1440 : total;
     }
     function createEmptyDay(titulo, weatherLabel) {
       return {
@@ -835,7 +604,17 @@
         sol[d.key] = createEmptyDay(`Programação — ${d.full}`, "Sol");
         chuva[d.key] = createEmptyDay(`Programação — ${d.full}`, "Chuva");
       });
-      return { mode: "auto", manualDay: "seg", highlightColor: "#16a34a", rainMode: { active: false, dayKey: getRealDayKey() }, sol, chuva };
+      return {
+        mode: "auto",
+        manualDay: "seg",
+        rolloverDelayHours: 0,
+        overnightCutoffMin: 360,
+        mobileVisibleDays: DAYS.map(d => d.key),
+        highlightColor: "#16a34a",
+        rainMode: { active: false, dayKey: getEffectiveDayKey() },
+        sol,
+        chuva
+      };
     }
     function sanitizeForFirestore(value) {
       if (value === null || value === undefined) return "";
@@ -863,8 +642,14 @@
       const def = createDefaultWeek();
       if (!raw || typeof raw !== "object") return def;
       const merged = { ...def, ...raw };
+      merged.rolloverDelayHours = Math.max(0, Math.min(12, Number(merged.rolloverDelayHours) || 0));
+      merged.overnightCutoffMin = Math.max(0, Math.min(600, Number.isFinite(Number(merged.overnightCutoffMin)) ? Number(merged.overnightCutoffMin) : 360));
+      const validKeys = new Set(DAYS.map(d => d.key));
+      merged.mobileVisibleDays = Array.isArray(merged.mobileVisibleDays)
+        ? merged.mobileVisibleDays.filter(k => validKeys.has(k))
+        : def.mobileVisibleDays;
       merged.highlightColor = merged.highlightColor || "#16a34a";
-      merged.rainMode = merged.rainMode || { active: false, dayKey: getRealDayKey() };
+      merged.rainMode = merged.rainMode || { active: false, dayKey: getEffectiveDayKey() };
       merged.sol = merged.sol || def.sol;
       merged.chuva = merged.chuva || def.chuva;
       DAYS.forEach(d => {
@@ -948,21 +733,31 @@
     }
 
     let editorDay = week.manualDay || "seg", editorWeather = "sol", activeTab = "mini", mobileGroup = "mini";
-    let slideIdx = 0, slideElapsedMs = 0, simTime = null, lastRealDayKey = getRealDayKey();
+    let mobileSelectedDay = getEffectiveDayKey();
+    let slideIdx = 0, slideElapsedMs = 0, simTime = null, lastEffectiveDayKey = getEffectiveDayKey();
 
     function checkRainDayRollover() {
-      const realDay = getRealDayKey();
-      if (week.rainMode.active && week.rainMode.dayKey && week.rainMode.dayKey !== realDay) {
+      const effDay = getEffectiveDayKey();
+      if (week.rainMode.active && week.rainMode.dayKey && week.rainMode.dayKey !== effDay) {
         week.rainMode.active = false;
         syncRainButton();
       }
     }
-    function getActiveDayKey() { return week.mode === "manual" ? week.manualDay : getRealDayKey(); }
+    function getActiveDayKey() { return week.mode === "manual" ? week.manualDay : getEffectiveDayKey(); }
     function getActiveWeather() { checkRainDayRollover(); return week.rainMode.active ? "chuva" : "sol"; }
     function getActiveDayData() { return week[getActiveWeather()]?.[getActiveDayKey()] || week.sol.seg; }
-    function getTodayOnlyData() {
-      const k = getRealDayKey(), w = getActiveWeather();
-      return week[w]?.[k] || week.sol[k] || week.sol.seg;
+    function getMobileDayData() {
+      const visible = getMobileVisibleDays();
+      if (!visible.includes(mobileSelectedDay)) {
+        mobileSelectedDay = visible.includes(getEffectiveDayKey()) ? getEffectiveDayKey() : (visible[0] || getEffectiveDayKey());
+      }
+      const w = getActiveWeather();
+      return week[w]?.[mobileSelectedDay] || week.sol[mobileSelectedDay] || week.sol.seg;
+    }
+    function getMobileVisibleDays() {
+      const eff = getEffectiveDayKey();
+      const configured = Array.isArray(week.mobileVisibleDays) && week.mobileVisibleDays.length ? week.mobileVisibleDays : [eff];
+      return configured;
     }
     function getEditorDayData() { return week[editorWeather]?.[editorDay] || week.sol.seg; }
     function applyHighlightColor() {
@@ -979,7 +774,7 @@
     }
     async function toggleRainMode() {
       if (week.rainMode.active) week.rainMode.active = false;
-      else { week.rainMode.active = true; week.rainMode.dayKey = getRealDayKey(); }
+      else { week.rainMode.active = true; week.rainMode.dayKey = getEffectiveDayKey(); }
       syncRainButton();
       slideIdx = 0; slideElapsedMs = 0;
       render(true);
@@ -989,7 +784,6 @@
       if (idx === 0) return Math.max(3, Number(dayData.tempoProgramacao) || 25) * 1000;
       return Math.max(3, Number(dayData.extras?.[idx - 1]?.duracao) || 12) * 1000;
     }
-    function toMin(hhmm) { const [h, m] = (hhmm || "00:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); }
     function normalizeTime(raw) {
       const m = String(raw || "").trim().toLowerCase().replace("h", ":").match(/^(\d{1,2}):(\d{1,2})$/);
       if (!m) return "";
@@ -1000,12 +794,17 @@
       if (simTime) { const [h, m] = simTime.split(":").map(Number); d.setHours(h, m, 0, 0); }
       return d;
     }
-    function statusOf(iniStr, fimStr, nextStr, nowMin) {
-      const ini = toMin(iniStr);
-      let fim = fimStr ? toMin(fimStr) : (nextStr ? toMin(nextStr) : ini + 60);
+    function getNowTimelineMin(clockObj = getClock()) {
+      const mins = clockObj.getHours() * 60 + clockObj.getMinutes();
+      const cutoff = getOvernightCutoffMin();
+      return mins < cutoff ? mins + 1440 : mins;
+    }
+    function statusOf(iniStr, fimStr, nextStr, nowTimelineMin) {
+      const ini = toTimelineMin(iniStr);
+      let fim = fimStr ? toTimelineMin(fimStr) : (nextStr ? toTimelineMin(nextStr) : ini + 60);
       if (fim <= ini) fim = ini + 60;
-      if (nowMin >= fim) return "done";
-      if (nowMin >= ini && nowMin < fim) return "active";
+      if (nowTimelineMin >= fim) return "done";
+      if (nowTimelineMin >= ini && nowTimelineMin < fim) return "active";
       return "upcoming";
     }
     function applyBackground(dayData) {
@@ -1019,13 +818,28 @@
     }
 
     function renderMobile() {
-      const todayData = getTodayOnlyData(), nowMin = getClock().getHours() * 60 + getClock().getMinutes();
-      document.getElementById("mobile-brand-head").innerHTML = renderBrandHeader(mobileGroup, todayData);
-      const itens = todayData.grupos?.[mobileGroup]?.itens || [];
+      const effDay = getEffectiveDayKey();
+      const visibleDays = getMobileVisibleDays();
+      if (!visibleDays.includes(mobileSelectedDay)) {
+        mobileSelectedDay = visibleDays.includes(effDay) ? effDay : (visibleDays[0] || effDay);
+      }
+      const daysBar = document.getElementById("mobile-days-bar");
+      daysBar.innerHTML = visibleDays.map(k => {
+        const info = DAYS.find(d => d.key === k);
+        const tag = k === effDay ? " • Hoje" : "";
+        return `<button class="m-day-btn ${k === mobileSelectedDay ? "active" : ""}" onclick="selectMobileDay('${k}')">${info?.label || k}${tag}</button>`;
+      }).join("");
+
+      const dayData = getMobileDayData();
+      const isViewingCurrentDay = mobileSelectedDay === getActiveDayKey();
+      const nowTimelineMin = isViewingCurrentDay ? getNowTimelineMin() : -1;
+
+      document.getElementById("mobile-brand-head").innerHTML = renderBrandHeader(mobileGroup, dayData);
+      const itens = dayData.grupos?.[mobileGroup]?.itens || [];
       let noteCounter = 0; const footnotes = [];
       const listHtml = itens.length ? itens.map((it, i) => {
         const next = itens.slice(i + 1).find(x => x.hora !== it.hora);
-        const st = statusOf(it.hora, null, next?.hora, nowMin);
+        const st = isViewingCurrentDay ? statusOf(it.hora, null, next?.hora, nowTimelineMin) : "upcoming";
         const chk = st === "done" ? "✓" : (st === "active" ? "▶" : "•");
         let supHtml = "";
         if (it.hasObs && String(it.obs || "").trim()) {
@@ -1035,7 +849,7 @@
           noteCounter++;
         }
         return `<div class="m-row ${st}"><span class="m-chk">${chk}</span><span class="m-hr">${it.hora.replace(":", "h")}</span><div><span>${escapeHtml(it.nome)}${supHtml}</span>${it.local ? `<span class="m-plc">${escapeHtml(it.local)}</span>` : ""}</div></div>`;
-      }).join("") : `<div style="padding:18px;text-align:center;color:#64748b;font-weight:600;">Nenhuma atividade cadastrada para hoje nesta faixa etária.</div>`;
+      }).join("") : `<div style="padding:18px;text-align:center;color:#64748b;font-weight:600;">Nenhuma atividade cadastrada para este dia e faixa etária.</div>`;
       document.getElementById("mobile-list").innerHTML = listHtml;
       document.getElementById("mobile-footnotes").innerHTML = footnotes.length ? `<div class="footnote" style="margin-top:8px;">${footnotes.join("")}</div>` : "";
     }
@@ -1044,14 +858,15 @@
       checkRainDayRollover(); applyHighlightColor(); syncRainButton();
       const weather = getActiveWeather(), dayData = getActiveDayData();
       applyBackground(dayData);
-      const now = getClock(), nowMin = now.getHours() * 60 + now.getMinutes(), dayInfo = DAYS.find(d => d.key === getActiveDayKey());
+      const now = getClock(), nowTimelineMin = getNowTimelineMin(now), dayInfo = DAYS.find(d => d.key === getActiveDayKey());
       document.getElementById("tv-titulo").textContent = dayData.titulo || "Programação de Lazer";
       document.getElementById("tv-data").textContent = `${dayInfo?.full || ""} • ${now.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })}`;
       document.getElementById("relogio").textContent = now.toLocaleTimeString("pt-BR", { hour12: false, timeZone: "America/Sao_Paulo" });
       const weatherTag = weather === "chuva" ? " • CHUVA" : "";
+      const delayTag = week.mode === "auto" && week.rolloverDelayHours ? ` • +${week.rolloverDelayHours}H` : "";
       document.getElementById("mode-pill").textContent = week.mode === "manual"
         ? `MANUAL: ${dayInfo?.label.toUpperCase()}${weatherTag}${simTime ? ` • SIM ${simTime}` : ""}`
-        : `AUTOMÁTICO${weatherTag}${simTime ? ` • SIM ${simTime}` : ""}`;
+        : `AUTOMÁTICO${delayTag}${weatherTag}${simTime ? ` • SIM ${simTime}` : ""}`;
 
       renderMobile();
       const totalSlides = 1 + (dayData.extras?.length || 0);
@@ -1064,7 +879,7 @@
           let noteCounter = 0; const footnotes = [];
           const rows = itens.map((it, i) => {
             const next = itens.slice(i + 1).find(x => x.hora !== it.hora);
-            const st = statusOf(it.hora, null, next?.hora, nowMin);
+            const st = statusOf(it.hora, null, next?.hora, nowTimelineMin);
             const chk = st === "done" ? "✓" : (st === "active" ? "▶" : "•");
             let supHtml = "";
             if (it.hasObs && String(it.obs || "").trim()) {
@@ -1079,7 +894,7 @@
         }).join("");
 
         const hlHTML = (dayData.destaques || []).slice(0, 9).map(d => {
-          const st = statusOf(d.hora, d.fim, null, nowMin);
+          const st = statusOf(d.hora, d.fim, null, nowTimelineMin);
           const tag = st === "done" ? "✓" : (st === "active" ? "AGORA" : "");
           const media = d.img ? `<img src="${d.img}" alt="${escapeHtml(d.nome)}" />` : (SVG_ICONS[d.icon] || SVG_ICONS.sparkle);
           return `<div class="hl-box ${st}"><span class="hl-tag">${tag}</span><div class="hl-icon">${media}</div><div class="hl-name">${escapeHtml(d.nome)}</div><div class="hl-meta">Às ${d.hora.replace(":", "h")}${d.local ? ` • ${escapeHtml(d.local)}` : ""}</div></div>`;
@@ -1106,8 +921,8 @@
         if (slideElapsedMs >= dur) { slideElapsedMs = 0; slideIdx = (slideIdx + 1) % totalSlides; render(true); }
         document.getElementById("progress-fill").style.width = `${Math.min(100, (slideElapsedMs / dur) * 100)}%`;
       }
-      const realKey = getRealDayKey();
-      if (realKey !== lastRealDayKey) { lastRealDayKey = realKey; checkRainDayRollover(); slideIdx = 0; slideElapsedMs = 0; render(true); }
+      const effKey = getEffectiveDayKey();
+      if (effKey !== lastEffectiveDayKey) { lastEffectiveDayKey = effKey; checkRainDayRollover(); slideIdx = 0; slideElapsedMs = 0; render(true); }
       requestAnimationFrame(tick);
     }
 
@@ -1211,6 +1026,22 @@
     }
     function switchTab(t) { activeTab = t; document.querySelectorAll(".ed-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t)); renderTab(); }
 
+    function toggleMobileVisibleDay(dayKey) {
+      const set = new Set(week.mobileVisibleDays || []);
+      if (set.has(dayKey)) set.delete(dayKey);
+      else set.add(dayKey);
+      week.mobileVisibleDays = DAYS.map(d => d.key).filter(k => set.has(k));
+      renderTab();
+      renderMobile();
+    }
+    function setMobileDaysPreset(mode) {
+      const eff = getEffectiveDayKey();
+      if (mode === "onlyToday") week.mobileVisibleDays = [eff];
+      else if (mode === "all") week.mobileVisibleDays = DAYS.map(d => d.key);
+      renderTab();
+      renderMobile();
+    }
+
     function renderTab() {
       const dData = getEditorDayData();
       dData.logosCustom = dData.logosCustom || { mini: "", adolescentes: "", muvuca: "", adultos: "" };
@@ -1237,7 +1068,7 @@
               ${dData.logosCustom[activeTab] ? `<button class="btn btn-muted" onclick="getEditorDayData().logosCustom['${activeTab}']='';renderTab()">Usar SVG nítido</button>` : ""}
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="btn btn-muted" onclick="getEditorDayData().grupos['${activeTab}'].itens.sort((a,b)=>a.hora.localeCompare(b.hora));renderTab()">Ordenar por hora</button>
+              <button class="btn btn-muted" onclick="getEditorDayData().grupos['${activeTab}'].itens.sort((a,b)=>toTimelineMin(a.hora)-toTimelineMin(b.hora));renderTab()">Ordenar por hora</button>
               <button class="btn btn-primary" onclick="getEditorDayData().grupos['${activeTab}'].itens.push({hora:'12:00',nome:'',local:'',hasObs:false,obs:''});renderTab()">+ Nova atividade</button>
             </div>
           </div>${rows}`;
@@ -1290,10 +1121,45 @@
               </div>
               ${ex.img ? `<div style="display:flex;align-items:center;gap:12px;"><img src="${escapeHtml(ex.img)}" class="preview-thumb" /><button class="btn btn-muted" onclick="getEditorDayData().extras[${i}].img='';renderTab()">Remover</button></div>` : `<span style="font-size:0.84rem;color:#64748b;">Dica: suba a foto na pasta <b>imagens/</b> do GitHub e digite <code>/imagens/nome-da-foto.jpg</code></span>`}
             </div>`).join("");
+      } else if (activeTab === "mobileDays") {
+        const visibleSet = new Set(week.mobileVisibleDays || []);
+        const boxes = DAYS.map(d => {
+          const checked = visibleSet.has(d.key);
+          return `<label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;font-weight:700;cursor:pointer;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleMobileVisibleDay('${d.key}')" />
+            <span>${d.full} (${d.label})</span>
+          </label>`;
+        }).join("");
+        body.innerHTML = `
+          <div class="ed-card">
+            <strong>Dias visíveis para o hóspede no smartphone</strong>
+            <span style="font-size:0.84rem;color:#475569;">Marque os dias que você quer liberar na barra superior do celular. Se deixar só 1 dia marcado, a barra fica com ele; se desmarcar tudo, o celular cai para o dia atual.</span>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:4px;">${boxes}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <button class="btn btn-muted" onclick="setMobileDaysPreset('onlyToday')">Apenas dia atual</button>
+              <button class="btn btn-primary" onclick="setMobileDaysPreset('all')">Liberar semana inteira</button>
+            </div>
+          </div>`;
       } else {
         const presets = [{ label: "Verde", hex: "#16a34a" }, { label: "Amarelo", hex: "#ca8a04" }, { label: "Azul", hex: "#0284c7" }, { label: "Roxo", hex: "#7c3aed" }, { label: "Coral", hex: "#ea580c" }];
+        const cutoffHours = Math.round((getOvernightCutoffMin()) / 60);
         body.innerHTML = `
           <div class="ed-card"><strong>Conta de Edição</strong><span style="font-size:0.84rem;color:#475569;">Autenticado como: <strong>${escapeHtml(currentUser?.email || "")}</strong> (gerenciado no Firebase Authentication).</span></div>
+          <div class="ed-card">
+            <strong>Virada de Dia Automática e Madrugada (ex.: Réveillon)</strong>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+              <label style="font-size:0.88rem;font-weight:700;">Atraso na virada (horas):
+                <select onchange="week.rolloverDelayHours=Number(this.value)||0;render(true)" style="margin-left:6px;">
+                  ${[0,1,2,3,4,5,6,8,12].map(h => `<option value="${h}" ${(week.rolloverDelayHours || 0) === h ? "selected" : ""}>${h === 0 ? "0h (00:00 normal)" : `+${h}h (vira às ${String(h).padStart(2,"0")}:00)`}</option>`).join("")}
+                </select>
+              </label>
+              <label style="font-size:0.88rem;font-weight:700;">Manter atividades após 00h no mesmo dia até:
+                <select onchange="week.overnightCutoffMin=(Number(this.value)||6)*60;render(true)" style="margin-left:6px;">
+                  ${[0,3,4,5,6,7,8].map(h => `<option value="${h}" ${cutoffHours === h ? "selected" : ""}>${h === 0 ? "Desativado" : `${String(h).padStart(2,"0")}:00`}</option>`).join("")}
+                </select>
+              </label>
+            </div>
+          </div>
           <div class="ed-card"><strong>Cor do Highlight das Atividades</strong><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><input type="color" value="${week.highlightColor || "#16a34a"}" oninput="week.highlightColor=this.value;applyHighlightColor();render(true)" style="width:56px;height:36px;padding:2px;cursor:pointer;" />${presets.map(p => `<button class="btn btn-muted" onclick="week.highlightColor='${p.hex}';applyHighlightColor();renderTab();render(true)">${p.label}</button>`).join("")}</div></div>
           <div class="ed-card"><strong>Tempos de Rotação</strong><label>Tempo da tela de Programação (segundos): <input type="number" min="3" max="300" value="${dData.tempoProgramacao || 25}" onchange="getEditorDayData().tempoProgramacao=Number(this.value)||25" style="width:90px;margin-left:8px;" /></label></div>
           <div class="ed-card"><strong>Plano de Fundo do Dia</strong><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><label class="btn btn-primary" style="cursor:pointer;">Subir fundo <input type="file" accept="image/*" hidden onchange="onBgImg(event)" /></label><button class="btn btn-muted" onclick="getEditorDayData().bgImage='';renderTab();render(true)">Fundo padrão</button><label style="font-size:0.86rem;">Opacidade: <input type="range" min="0.2" max="1" step="0.05" value="${dData.bgOpacity ?? 1}" oninput="getEditorDayData().bgOpacity=Number(this.value);applyBackground(getEditorDayData())" /></label></div>${dData.bgImage ? `<img src="${dData.bgImage}" class="preview-thumb" />` : ""}</div>
@@ -1339,7 +1205,7 @@
         }
         if (!total) return alert("Nenhuma atividade válida encontrada.");
         ["sol", "chuva"].forEach(c => Object.entries(imported[c]).forEach(([d, fs]) => Object.entries(fs).forEach(([g, itens]) => {
-          itens.sort((a, b) => a.hora.localeCompare(b.hora)); week[c][d].grupos[g].itens = itens;
+          itens.sort((a, b) => toTimelineMin(a.hora) - toTimelineMin(b.hora)); week[c][d].grupos[g].itens = itens;
         })));
         await persistWeek(true); renderTab(); render(true);
         alert(`${total} atividade(s) importada(s) e sincronizada(s)!`);
@@ -1353,6 +1219,8 @@
       changeMode: m => { week.mode = m; render(true); },
       toggleRainMode, closeAuthModal, submitEditorLogin, logoutEditor, closeEditor, selectEditorDay, duplicateDay, switchTab, renderTab,
       selectMobileGroup: g => { mobileGroup = g; document.querySelectorAll(".m-age-btn").forEach(b => b.classList.toggle("active", b.dataset.group === g)); renderMobile(); },
+      selectMobileDay: d => { mobileSelectedDay = d; renderMobile(); },
+      toggleMobileVisibleDay, setMobileDaysPreset,
       removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
       getEditorDayData, applyHighlightColor, render
     });

@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programação de Lazer — TV</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #111827;
+      --hl-bg: #dcfce7;
+      --hl-border: #16a34a;
+      --done-bg: #f1f5f9;
+      --ok: #15803d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #dff3ee;
+      color: var(--ink);
+    }
+
+    #app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.45) 0 8px, transparent 9px),
+        radial-gradient(circle at 88% 12%, rgba(255,255,255,0.45) 0 10px, transparent 11px),
+        radial-gradient(circle at 92% 84%, rgba(255,255,255,0.35) 0 9px, transparent 10px),
+        radial-gradient(circle at 6% 90%, rgba(255,255,255,0.35) 0 7px, transparent 8px),
+        linear-gradient(180deg, #b8e6dc 0%, #dff3ee 22%, #cdebe3 65%, #9bd4c7 100%);
+    }
+
+    #custom-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* TOPO ENXUTO */
+    .top-banner {
+      position: relative;
+      z-index: 2;
+      padding: clamp(4px, 0.65vh, 9px) clamp(14px, 2vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(212,243,235,0.94) 60%, rgba(169,224,212,0.94) 100%);
+      border-bottom: 3px solid var(--border);
+      flex-shrink: 0;
+    }
+    .title-block { min-width: 0; }
+    .title-block h1 {
+      font-size: clamp(1.05rem, 1.85vw, 2.25rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #164e57;
+      text-transform: uppercase;
+      line-height: 1.02;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .title-block .date-sub {
+      font-size: clamp(0.72rem, 0.95vw, 1.12rem);
+      font-weight: 600;
+      color: #1f2937;
+      text-transform: capitalize;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1vw, 16px);
+      flex-shrink: 0;
+    }
+    .weather-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      padding: clamp(3px, 0.45vh, 6px) clamp(9px, 1vw, 15px);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    .weather-icon {
+      font-size: clamp(1.2rem, 1.9vw, 2.1rem);
+      line-height: 1;
+    }
+    .weather-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+    .weather-temp {
+      font-size: clamp(0.95rem, 1.45vw, 1.7rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #111827;
+    }
+    .weather-meta {
+      font-size: clamp(0.56rem, 0.68vw, 0.8rem);
+      font-weight: 700;
+      color: #164e57;
+      white-space: nowrap;
+    }
+
+    .clock-block {
+      text-align: right;
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      padding: clamp(3px, 0.45vh, 6px) clamp(8px, 1vw, 18px);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    #relogio {
+      font-size: clamp(0.98rem, 1.6vw, 1.95rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: #111827;
+    }
+    #mode-pill {
+      font-size: clamp(0.55rem, 0.62vw, 0.74rem);
+      font-weight: 800;
+      color: #164e57;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    /* ÁREA DOS SLIDES (TV) */
+    .slides-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      padding: clamp(5px, 0.75vh, 11px) clamp(9px, 1.1vw, 20px) clamp(12px, 1.5vh, 18px);
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      inset: clamp(5px, 0.75vh, 11px) clamp(9px, 1.1vw, 20px) clamp(12px, 1.5vh, 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; }
+
+    /* VISÃO SMARTPHONE (só visível em telas <= 900px) */
+    #mobile-view {
+      display: none;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      padding: 10px 12px 14px;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .mobile-age-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .m-age-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: #111827;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(17,24,39,0.14);
+    }
+    .m-age-btn.active {
+      background: #164e57;
+      color: #facc15;
+    }
+    .mobile-card {
+      background: rgba(255,255,255,0.97);
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      box-shadow: 3px 3px 0 rgba(17,24,39,0.14);
+    }
+    .mobile-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .m-row {
+      display: grid;
+      grid-template-columns: 20px 52px 1fr;
+      gap: 6px;
+      align-items: start;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1.5px solid #e5e7eb;
+      background: #fff;
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+    .m-row.done { background: var(--done-bg); color: #6b7280; opacity: 0.8; }
+    .m-row.done .m-chk { color: var(--ok); }
+    .m-row.active { background: var(--hl-bg); border-color: var(--hl-border); font-weight: 800; }
+    .m-row.active .m-chk { color: var(--hl-border); }
+    .m-chk { font-weight: 900; text-align: center; color: #cbd5e1; }
+    .m-hr { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .m-plc { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+    /* Modo tela cheia puro para telas extras */
+    #app.extra-mode #custom-bg-layer,
+    #app.extra-mode .top-banner {
+      display: none;
+    }
+    #app.extra-mode .slides-wrap,
+    #app.extra-mode .slide {
+      inset: 0;
+      padding: 0;
+    }
+    #app.extra-mode .extra-img-wrap {
+      border: none;
+      border-radius: 0;
+      background: #000000;
+    }
+    #app.extra-mode .extra-img-wrap img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+    }
+
+    /* 4 Janelas + Destaques */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: clamp(8px, 0.95vw, 16px);
+      height: 100%;
+      width: 100%;
+    }
+    .quads-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: clamp(6px, 0.75vw, 12px);
+      height: 100%;
+      min-height: 0;
+    }
+    .window-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      padding: clamp(4px, 0.5vh, 7px) clamp(6px, 0.7vw, 10px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14);
+    }
+
+    .brand-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(26px, 3.5vh, 44px);
+      border-bottom: 2px solid #d1d5db;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+      flex-shrink: 0;
+    }
+    .brand-head svg {
+      height: 100%;
+      max-height: 40px;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+    .brand-head img.custom-brand-img {
+      max-height: 38px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .window-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #d1d5db;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+    .hdr-destaques { color: #111827; text-transform: uppercase; font-size: clamp(0.95rem, 1.3vw, 1.5rem); font-weight: 900; }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .rows::-webkit-scrollbar { display: none; }
+    .row {
+      display: grid;
+      grid-template-columns: 16px clamp(40px, 3.6vw, 58px) 1fr;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: clamp(0.66rem, 0.84vw, 1.02rem);
+      line-height: 1.14;
+      border: 1px solid transparent;
+    }
+    .row.dense {
+      font-size: clamp(0.6rem, 0.75vw, 0.92rem);
+      line-height: 1.09;
+      padding: 0.5px 4px;
+    }
+    .row .chk { font-weight: 900; text-align: center; color: #cbd5e1; }
+    .row .hr { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .row .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .plc { color: var(--muted); font-size: 0.94em; }
+    .row .note-sup { font-weight: 900; color: #164e57; margin-left: 2px; font-size: 0.8em; vertical-align: super; line-height: 0; }
+    .row.done { background: var(--done-bg); color: #6b7280; opacity: 0.78; }
+    .row.done .chk { color: var(--ok); }
+    .row.active { background: var(--hl-bg); border-color: var(--hl-border); font-weight: 800; color: #111827; }
+    .row.active .chk { color: var(--hl-border); }
+    .footnote {
+      font-size: clamp(0.56rem, 0.66vw, 0.8rem);
+      font-weight: 700;
+      color: #374151;
+      text-align: left;
+      margin-top: 2px;
+      padding-top: 2px;
+      border-top: 1px dashed #cbd5e1;
+      flex-shrink: 0;
+      line-height: 1.15;
+    }
+    .footnote-item { display: inline; margin-right: 10px; }
+
+    .highlights-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      padding: clamp(6px, 0.8vh, 11px) clamp(8px, 0.9vw, 13px);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14);
+    }
+    .hl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: clamp(5px, 0.55vw, 10px);
+      flex: 1;
+      min-height: 0;
+      margin-top: 4px;
+    }
+    .hl-box {
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      padding: clamp(4px, 0.45vw, 7px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+      position: relative;
+      background: #fafafa;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .hl-icon {
+      width: clamp(34px, 4vw, 72px);
+      height: clamp(34px, 4vw, 72px);
+      border-radius: 12px;
+      background: #e6f4f1;
+      border: 2px solid #135d66;
+      color: #135d66;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hl-icon svg { width: 62%; height: 62%; }
+    .hl-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .hl-name {
+      font-size: clamp(0.68rem, 0.84vw, 1.02rem);
+      font-weight: 800;
+      line-height: 1.08;
+      white-space: pre-line;
+    }
+    .hl-meta {
+      font-size: clamp(0.6rem, 0.72vw, 0.88rem);
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.1;
+      white-space: pre-line;
+    }
+    .hl-tag {
+      position: absolute; top: 4px; right: 4px;
+      font-size: clamp(0.55rem, 0.64vw, 0.76rem); font-weight: 900;
+      padding: 2px 6px; border-radius: 999px; display: none;
+    }
+    .hl-box.done { opacity: 0.65; background: #f3f4f6; }
+    .hl-box.done .hl-tag { display: block; background: var(--ok); color: #fff; }
+    .hl-box.active { background: var(--hl-bg); border-color: var(--hl-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-border) 28%, transparent); }
+    .hl-box.active .hl-tag { display: block; background: var(--hl-border); color: #fff; }
+
+    /* Slides Extras (Imagem) */
+    .extra-img-wrap {
+      height: 100%; width: 100%;
+      background: rgba(17, 24, 39, 0.88);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .extra-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .extra-empty { color: #e5e7eb; text-align: center; font-size: clamp(1rem, 1.8vw, 2rem); font-weight: 700; padding: 24px; }
+
+    /* Sinalização discreta das telas no canto inferior direito + Barra de carregamento */
+    .hud-overlay {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    }
+    .slide-indicators {
+      display: flex; gap: 5px; align-items: center;
+      margin-right: clamp(10px, 1.2vw, 22px);
+      background: rgba(17, 24, 39, 0.34);
+      padding: 2px 7px;
+      border-radius: 999px;
+      backdrop-filter: blur(2px);
+    }
+    .ind-pill { height: 5px; width: 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.42); transition: all 0.25s ease; }
+    .ind-pill.active { width: 24px; background: rgba(250, 204, 21, 0.9); }
+    .progress-track { width: 100%; height: 4px; background: rgba(17, 24, 39, 0.25); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #facc15, #14b8a6); transition: width 0.12s linear; }
+
+    /* MODAL DE LOGIN FIREBASE AUTH */
+    #auth-modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+      display: none; align-items: center; justify-content: center; z-index: 2500; padding: 16px;
+    }
+    #auth-modal.open { display: flex; }
+    .auth-card {
+      width: min(400px, 92vw);
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .auth-card h2 { font-size: 1.15rem; color: #164e57; }
+    .auth-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+    }
+    .auth-err { color: #dc2626; font-size: 0.85rem; font-weight: 700; min-height: 18px; }
+
+    /* EDITOR */
+    #editor {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
+      display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+    }
+    #editor.open { display: flex; }
+    .ed-window {
+      width: min(1160px, 96vw); height: min(90vh, 860px);
+      background: #ffffff; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .ed-top { background: #164e57; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ed-daybar { display: flex; flex-direction: column; gap: 7px; padding: 10px 14px; background: #e2e8f0; }
+    .ed-dayrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .day-btn { padding: 6px 11px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; font-weight: 700; cursor: pointer; font-size: 0.84rem; }
+    .day-btn.active { background: #0f172a; color: #facc15; border-color: #0f172a; }
+    .weather-icon-badge { font-size: 1.05rem; padding: 0 4px; user-select: none; }
+    .ed-tabs { display: flex; gap: 6px; padding: 8px 14px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; flex-wrap: wrap; }
+    .ed-tab { padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .ed-tab.active { background: #164e57; color: #fff; border-color: #164e57; }
+    .ed-body { flex: 1; padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .ed-row-wrap { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
+    .ed-row { display: grid; grid-template-columns: 92px 1.2fr 1fr 76px 40px; gap: 8px; align-items: center; }
+    .ed-note-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; color: #334155; cursor: pointer; user-select: none; }
+    .ed-note-input { width: 100%; padding: 6px 9px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 0.84rem; background: #fff; }
+    .ed-row input, .ed-card input, .ed-card select, .ed-card textarea {
+      padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.88rem;
+    }
+    .hl-multi-ta {
+      resize: none;
+      min-height: 34px;
+      line-height: 1.25;
+      overflow: hidden;
+    }
+    .ed-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+    .preview-thumb { max-height: 90px; max-width: 190px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 6px; background: #e2e8f0; }
+    .ed-foot { padding: 10px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 7px 13px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    .btn-ok { background: #15803d; color: #fff; }
+    .btn-primary { background: #164e57; color: #fff; }
+    .btn-warn { background: #facc15; color: #111827; }
+    .btn-muted { background: #e2e8f0; color: #111827; }
+    .btn-rain { background: #0284c7; color: #fff; }
+    .btn-rain.active { background: #0369a1; box-shadow: 0 0 0 2px #facc15; }
+    .btn-danger { background: #dc2626; color: #fff; padding: 6px 9px; }
+
+    /* MEDIA QUERY SMARTPHONE */
+    @media (max-width: 900px) {
+      .slides-wrap, .hud-overlay { display: none !important; }
+      #mobile-view { display: flex; }
+      .top-banner { padding: 8px 10px; gap: 6px; }
+      .title-block h1 { font-size: 0.92rem; }
+      .title-block .date-sub { font-size: 0.66rem; }
+      .weather-block { padding: 4px 7px; gap: 5px; }
+      .weather-icon { font-size: 1.05rem; }
+      .weather-temp { font-size: 0.86rem; }
+      .weather-meta { display: none; }
+      .clock-block { padding: 4px 7px; }
+      #relogio { font-size: 0.88rem; }
+      #mode-pill { font-size: 0.52rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="custom-bg-layer"></div>
+
+    <header class="top-banner">
+      <div class="title-block">
+        <h1 id="tv-titulo">Programação de Lazer</h1>
+        <div class="date-sub" id="tv-data"></div>
+      </div>
+      <div class="status-group">
+        <div class="weather-block" id="weather-block" title="Previsão do tempo — Águas de São Pedro">
+          <span class="weather-icon" id="weather-icon">🌤️</span>
+          <div class="weather-info">
+            <span class="weather-temp" id="weather-temp">--°</span>
+            <span class="weather-meta" id="weather-meta">Águas de São Pedro</span>
+          </div>
+        </div>
+        <div class="clock-block">
+          <div id="relogio">--:--:--</div>
+          <div id="mode-pill">AUTOMÁTICO</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TV -->
+    <div class="slides-wrap" id="slides-wrap"></div>
+
+    <!-- SMARTPHONE (somente dia de hoje + seletor de faixa etária) -->
+    <main id="mobile-view">
+      <div class="mobile-age-bar" id="mobile-age-bar">
+        <button class="m-age-btn active" data-group="mini" onclick="selectMobileGroup('mini')">Mini Clube</button>
+        <button class="m-age-btn" data-group="adolescentes" onclick="selectMobileGroup('adolescentes')">Adolesc.</button>
+        <button class="m-age-btn" data-group="muvuca" onclick="selectMobileGroup('muvuca')">Muvuca</button>
+        <button class="m-age-btn" data-group="adultos" onclick="selectMobileGroup('adultos')">Adultos</button>
+      </div>
+      <section class="mobile-card">
+        <div class="brand-head" id="mobile-brand-head"></div>
+        <div class="mobile-list" id="mobile-list"></div>
+        <div id="mobile-footnotes"></div>
+      </section>
+    </main>
+
+    <div class="hud-overlay">
+      <div class="slide-indicators" id="slide-indicators"></div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE LOGIN FIREBASE AUTH -->
+  <div id="auth-modal">
+    <form class="auth-card" onsubmit="submitEditorLogin(event)">
+      <h2>Acesso à Edição</h2>
+      <p style="font-size:0.86rem; color:#475569;">Entre com a conta cadastrada no Firebase Authentication.</p>
+      <input type="email" id="auth-email-input" placeholder="E-mail da equipe" autocomplete="username" required />
+      <input type="password" id="auth-password-input" placeholder="Senha" autocomplete="current-password" required />
+      <div class="auth-err" id="auth-err"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-muted" onclick="closeAuthModal()">Cancelar</button>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary">Entrar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- EDITOR -->
+  <div id="editor">
+    <div class="ed-window">
+      <div class="ed-top">
+        <strong>Editor Semanal — Programação da TV</strong>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="font-size:0.86rem; font-weight:700;">Modo:
+            <select id="mode-select" onchange="changeMode(this.value)" style="padding:5px 8px; border-radius:6px; border:none; font-weight:700;">
+              <option value="auto">Automático (vira na meia-noite)</option>
+              <option value="manual">Manual (selecionar dia)</option>
+            </select>
+          </label>
+          <button id="rain-mode-btn" class="btn btn-rain" onclick="toggleRainMode()">🌧️ Modo Chuva: OFF</button>
+          <button class="btn btn-muted" onclick="closeEditor()">Fechar</button>
+          <button class="btn btn-danger" onclick="logoutEditor()">Sair</button>
+        </div>
+      </div>
+
+      <div class="ed-daybar" id="ed-daybar"></div>
+
+      <div class="ed-tabs">
+        <button class="ed-tab active" data-tab="mini" onclick="switchTab('mini')">Mini Clube</button>
+        <button class="ed-tab" data-tab="adolescentes" onclick="switchTab('adolescentes')">Adolescentes</button>
+        <button class="ed-tab" data-tab="muvuca" onclick="switchTab('muvuca')">Muvuca</button>
+        <button class="ed-tab" data-tab="adultos" onclick="switchTab('adultos')">Adultos</button>
+        <button class="ed-tab" data-tab="destaques" onclick="switchTab('destaques')">Destaques</button>
+        <button class="ed-tab" data-tab="extras" onclick="switchTab('extras')">Telas Extras</button>
+        <button class="ed-tab" data-tab="tempos" onclick="switchTab('tempos')">Tempos / Fundo / Hora</button>
+      </div>
+
+      <div class="ed-body" id="ed-body"></div>
+
+      <div class="ed-foot">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" onclick="downloadCSVTemplate()">Baixar Modelo CSV</button>
+          <label class="btn btn-warn" style="cursor:pointer;">
+            Importar Atividades (CSV) <input type="file" accept=".csv,.txt" hidden onchange="importCSV(event)" />
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ok" onclick="saveAndClose()">Salvar na TV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCPBcR2YfIgJqIvyj71oaBk6SyyzTxOqp0",
+      authDomain: "programacao-grande-hotel.firebaseapp.com",
+      projectId: "programacao-grande-hotel",
+      storageBucket: "programacao-grande-hotel.firebasestorage.app",
+      messagingSenderId: "582884697929",
+      appId: "1:582884697929:web:62188001038d97eea79c98"
+    };
+
+    const FIRESTORE_DOC_PATH = ["lazer", "semana_v4"];
+    const STORAGE_KEY = "gh_lazer_semana_v4";
+    const WEATHER_COORDS = { lat: -22.5986, lon: -47.5153 }; // Águas de São Pedro, SP
+    const DAYS = [
+      { key: "seg", label: "Seg", full: "Segunda-feira" },
+      { key: "ter", label: "Ter", full: "Terça-feira" },
+      { key: "qua", label: "Qua", full: "Quarta-feira" },
+      { key: "qui", label: "Qui", full: "Quinta-feira" },
+      { key: "sex", label: "Sex", full: "Sexta-feira" },
+      { key: "sab", label: "Sáb", full: "Sábado" },
+      { key: "dom", label: "Dom", full: "Domingo" }
+    ];
+    const SUPERSCRIPTS = ["¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹", "¹⁰", "¹¹", "¹²", "¹³", "¹⁴", "¹⁵"];
+
+    const BRAND_SVGS = {
+      mini: `<svg viewBox="0 0 360 88" aria-label="Mini Clube 3 a 6 anos"><g font-weight="900" font-family="Arial Black, Impact, sans-serif" text-anchor="middle"><rect x="6" y="4" width="38" height="36" rx="7" fill="#1f2937"/><text x="25" y="32" fill="#fff" font-size="27">M</text><rect x="48" y="4" width="38" height="36" rx="7" fill="#8b5cf6"/><text x="67" y="32" fill="#fff" font-size="27">I</text><rect x="90" y="4" width="38" height="36" rx="7" fill="#ea580c"/><text x="109" y="32" fill="#fff" font-size="27">N</text><rect x="132" y="4" width="38" height="36" rx="7" fill="#84cc16"/><text x="151" y="32" fill="#fff" font-size="27">I</text><rect x="78" y="43" width="38" height="34" rx="7" fill="#65a30d"/><text x="97" y="69" fill="#fff" font-size="25">C</text><rect x="120" y="43" width="38" height="34" rx="7" fill="#38bdf8"/><text x="139" y="69" fill="#fff" font-size="25">L</text><rect x="162" y="43" width="38" height="34" rx="7" fill="#db2777"/><text x="181" y="69" fill="#fff" font-size="25">U</text><rect x="204" y="43" width="38" height="34" rx="7" fill="#facc15"/><text x="223" y="69" fill="#fff" font-size="25">B</text><rect x="246" y="43" width="38" height="34" rx="7" fill="#1f2937"/><text x="265" y="69" fill="#fff" font-size="25">E</text></g><text x="180" y="87" text-anchor="middle" font-size="14" font-weight="700" fill="#374151" letter-spacing="1.5">3 a 6 anos</text></svg>`,
+      adolescentes: `<svg viewBox="0 0 380 72" aria-label="Adolescentes"><defs><linearGradient id="adolGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><text x="190" y="52" text-anchor="middle" font-size="42" font-weight="900" letter-spacing="3" fill="url(#adolGrad)" stroke="#0369a1" stroke-width="1.4" paint-order="stroke fill" font-family="Trebuchet MS, Segoe UI, sans-serif">ADOLESCENTES</text></svg>`,
+      muvuca: `<svg viewBox="0 0 360 88" aria-label="Muvuca 7 a 12 anos"><g font-weight="900" font-size="52" font-family="Comic Sans MS, Trebuchet MS, sans-serif" text-anchor="middle"><text x="72" y="54" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" paint-order="stroke fill">m</text><text x="128" y="54" fill="#c4b5fd" stroke="#5b21b6" stroke-width="1.5" paint-order="stroke fill">u</text><text x="176" y="54" fill="#f97316" stroke="#9a3412" stroke-width="1.5" paint-order="stroke fill">v</text><text x="220" y="54" fill="#a3e635" stroke="#3f6212" stroke-width="1.5" paint-order="stroke fill">u</text><text x="262" y="54" fill="#0ea5e9" stroke="#075985" stroke-width="1.5" paint-order="stroke fill">c</text><text x="304" y="54" fill="#ec4899" stroke="#831843" stroke-width="1.5" paint-order="stroke fill">a</text></g><text x="180" y="81" text-anchor="middle" font-size="18" font-weight="700" fill="#374151" letter-spacing="1.2">7 a 12 anos</text></svg>`,
+      adultos: `<svg viewBox="0 0 360 86" aria-label="Adultos e Melhor Idade"><text x="180" y="48" text-anchor="middle" font-size="48" font-style="italic" font-family="Georgia, Times New Roman, serif" fill="#881337">Adultos</text><text x="180" y="76" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="4" fill="#4b5563">&amp; MELHOR IDADE</text></svg>`
+    };
+
+    const SVG_ICONS = {
+      walk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6M6 12l4-2 4 2 4-1"/></svg>`,
+      tennis: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5a9 9 0 0 1 0 13M18.5 5.5a9 9 0 0 0 0 13"/></svg>`,
+      stretch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="4" r="2"/><path d="M4 9h16M12 6v6l-4 8M12 12l4 8"/></svg>`,
+      art: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a9 9 0 1 0 9 9c0-1.5-1.2-2-2.5-2H16a2 2 0 0 1 0-4h.5A9 9 0 0 0 12 3z"/></svg>`,
+      sparkle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>`,
+      sword: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 20 12-12M14 4l6 6M9 15l4 4"/></svg>`,
+      food: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 3v7a4 4 0 0 0 8 0V3M8 3v18M17 3v18M17 3a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4"/></svg>`,
+      music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      paint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 3 8 13l3 3L21 6z"/><path d="M8 13c-3 0-5 2-5 5 2 0 5-1 5-5z"/></svg>`
+    };
+
+    function weatherCodeInfo(code) {
+      if (code === 0) return { icon: "☀️", label: "Limpo" };
+      if ([1, 2].includes(code)) return { icon: "🌤️", label: "Parcial" };
+      if (code === 3) return { icon: "☁️", label: "Nublado" };
+      if ([45, 48].includes(code)) return { icon: "🌫️", label: "Névoa" };
+      if ([51, 53, 55, 56, 57].includes(code)) return { icon: "🌦️", label: "Garoa" };
+      if ([61, 63, 65, 80, 81, 82].includes(code)) return { icon: "🌧️", label: "Chuva" };
+      if ([95, 96, 99].includes(code)) return { icon: "⛈️", label: "Trovoadas" };
+      return { icon: "🌡️", label: "Tempo" };
+    }
+
+    async function fetchWeather() {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_COORDS.lat}&longitude=${WEATHER_COORDS.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo&forecast_days=1`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const temp = Math.round(data?.current?.temperature_2m);
+        const code = data?.current?.weather_code;
+        const max = Math.round(data?.daily?.temperature_2m_max?.[0]);
+        const min = Math.round(data?.daily?.temperature_2m_min?.[0]);
+        if (Number.isNaN(temp)) return;
+        const info = weatherCodeInfo(code);
+        document.getElementById("weather-icon").textContent = info.icon;
+        document.getElementById("weather-temp").textContent = `${temp}°`;
+        const minmax = (!Number.isNaN(max) && !Number.isNaN(min)) ? ` • ${min}°/${max}°` : "";
+        document.getElementById("weather-meta").textContent = `Águas de São Pedro • ${info.label}${minmax}`;
+      } catch {
+        // Falha silenciosa para não afetar a exibição da TV
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function autoResizeTextarea(ta) {
+      if (!ta) return;
+      ta.style.height = "auto";
+      ta.style.height = `${Math.max(34, ta.scrollHeight)}px`;
+    }
+    function hexToSoftBg(hex) {
+      const clean = String(hex || "#16a34a").replace("#", "");
+      if (clean.length !== 6) return "#dcfce7";
+      const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16);
+      const mix = c => Math.round(c * 0.22 + 255 * 0.78);
+      return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+    }
+    function getRealDayKey() {
+      const wd = new Date().toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Sao_Paulo" }).toLowerCase();
+      return ({ mon: "seg", tue: "ter", wed: "qua", thu: "qui", fri: "sex", sat: "sab", sun: "dom" })[wd] || "seg";
+    }
+    function createEmptyDay(titulo, weatherLabel) {
+      return {
+        titulo: `${titulo} — ${weatherLabel}`,
+        tempoProgramacao: 25,
+        bgImage: "",
+        bgOpacity: 1,
+        logosCustom: { mini: "", adolescentes: "", muvuca: "", adultos: "" },
+        grupos: {
+          mini: { titulo: "MINI CLUBE", idade: "3 a 6 anos", itens: [] },
+          adolescentes: { titulo: "ADOLESCENTES", idade: "", itens: [] },
+          muvuca: { titulo: "Muvuca", idade: "7 a 12 anos", itens: [] },
+          adultos: { titulo: "Adultos", idade: "& Melhor Idade", itens: [] }
+        },
+        destaques: [],
+        extras: [{ titulo: "Piscina", duracao: 12, img: "" }, { titulo: "Pizzaria", duracao: 12, img: "" }]
+      };
+    }
+    function createDefaultWeek() {
+      const sol = {}, chuva = {};
+      DAYS.forEach(d => {
+        sol[d.key] = createEmptyDay(`Programação — ${d.full}`, "Sol");
+        chuva[d.key] = createEmptyDay(`Programação — ${d.full}`, "Chuva");
+      });
+      return { mode: "auto", manualDay: "seg", highlightColor: "#16a34a", rainMode: { active: false, dayKey: getRealDayKey() }, sol, chuva };
+    }
+    function normalizeWeek(raw) {
+      const def = createDefaultWeek();
+      if (!raw || typeof raw !== "object") return def;
+      const merged = { ...def, ...raw };
+      merged.highlightColor = merged.highlightColor || "#16a34a";
+      merged.rainMode = merged.rainMode || { active: false, dayKey: getRealDayKey() };
+      merged.sol = merged.sol || def.sol;
+      merged.chuva = merged.chuva || def.chuva;
+      return merged;
+    }
+
+    let week = normalizeWeek(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    const docRef = doc(db, ...FIRESTORE_DOC_PATH);
+
+    let currentUser = null;
+    let isRemoteSave = false;
+
+    onAuthStateChanged(auth, user => { currentUser = user; });
+
+    onSnapshot(docRef, snap => {
+      if (isRemoteSave) return;
+      if (snap.exists()) {
+        week = normalizeWeek(snap.data());
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(week)); } catch {}
+        render(true);
+        if (document.getElementById("editor").classList.contains("open")) {
+          renderDayBar();
+          renderTab();
+        }
+      }
+    }, err => { console.error("Firestore onSnapshot:", err); });
+
+    async function persistWeek(remoteToo = true) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(week)); } catch {
+        alert("Limite de armazenamento local atingido.");
+        return false;
+      }
+      if (remoteToo) {
+        if (!currentUser) {
+          alert("Salvo localmente. Faça login no Firebase Auth para sincronizar com a TV.");
+          return false;
+        }
+        try {
+          isRemoteSave = true;
+          await setDoc(docRef, week);
+        } catch (err) {
+          console.error("Firestore setDoc:", err);
+          alert("Salvo localmente, mas houve erro ao gravar no Firestore (verifique regras/autenticação).");
+          return false;
+        } finally {
+          setTimeout(() => { isRemoteSave = false; }, 350);
+        }
+      }
+      return true;
+    }
+
+    let editorDay = week.manualDay || "seg", editorWeather = "sol", activeTab = "mini", mobileGroup = "mini";
+    let slideIdx = 0, slideElapsedMs = 0, simTime = null, lastRealDayKey = getRealDayKey();
+
+    function checkRainDayRollover() {
+      const realDay = getRealDayKey();
+      if (week.rainMode.active && week.rainMode.dayKey && week.rainMode.dayKey !== realDay) {
+        week.rainMode.active = false;
+        syncRainButton();
+      }
+    }
+    function getActiveDayKey() { return week.mode === "manual" ? week.manualDay : getRealDayKey(); }
+    function getActiveWeather() { checkRainDayRollover(); return week.rainMode.active ? "chuva" : "sol"; }
+    function getActiveDayData() { return week[getActiveWeather()]?.[getActiveDayKey()] || week.sol.seg; }
+    function getTodayOnlyData() {
+      const k = getRealDayKey(), w = getActiveWeather();
+      return week[w]?.[k] || week.sol[k] || week.sol.seg;
+    }
+    function getEditorDayData() { return week[editorWeather]?.[editorDay] || week.sol.seg; }
+    function applyHighlightColor() {
+      const color = week.highlightColor || "#16a34a";
+      document.documentElement.style.setProperty("--hl-border", color);
+      document.documentElement.style.setProperty("--hl-bg", hexToSoftBg(color));
+    }
+    function syncRainButton() {
+      const btn = document.getElementById("rain-mode-btn");
+      if (!btn) return;
+      const on = Boolean(week.rainMode.active);
+      btn.textContent = on ? "🌧️ Modo Chuva: ON" : "🌧️ Modo Chuva: OFF";
+      btn.classList.toggle("active", on);
+    }
+    async function toggleRainMode() {
+      if (week.rainMode.active) week.rainMode.active = false;
+      else { week.rainMode.active = true; week.rainMode.dayKey = getRealDayKey(); }
+      syncRainButton();
+      slideIdx = 0; slideElapsedMs = 0;
+      render(true);
+      await persistWeek(true);
+    }
+    function getSlideDurationMs(dayData, idx) {
+      if (idx === 0) return Math.max(3, Number(dayData.tempoProgramacao) || 25) * 1000;
+      return Math.max(3, Number(dayData.extras?.[idx - 1]?.duracao) || 12) * 1000;
+    }
+    function toMin(hhmm) { const [h, m] = (hhmm || "00:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); }
+    function normalizeTime(raw) {
+      const m = String(raw || "").trim().toLowerCase().replace("h", ":").match(/^(\d{1,2}):(\d{1,2})$/);
+      if (!m) return "";
+      return `${String(Math.min(23, Number(m[1]))).padStart(2, "0")}:${String(Math.min(59, Number(m[2]))).padStart(2, "0")}`;
+    }
+    function getClock() {
+      const d = new Date();
+      if (simTime) { const [h, m] = simTime.split(":").map(Number); d.setHours(h, m, 0, 0); }
+      return d;
+    }
+    function statusOf(iniStr, fimStr, nextStr, nowMin) {
+      const ini = toMin(iniStr);
+      let fim = fimStr ? toMin(fimStr) : (nextStr ? toMin(nextStr) : ini + 60);
+      if (fim <= ini) fim = ini + 60;
+      if (nowMin >= fim) return "done";
+      if (nowMin >= ini && nowMin < fim) return "active";
+      return "upcoming";
+    }
+    function applyBackground(dayData) {
+      const bg = document.getElementById("custom-bg-layer");
+      if (dayData.bgImage) { bg.style.backgroundImage = `url('${dayData.bgImage}')`; bg.style.opacity = String(dayData.bgOpacity ?? 1); }
+      else bg.style.backgroundImage = "none";
+    }
+    function renderBrandHeader(key, dayData) {
+      const custom = dayData.logosCustom?.[key];
+      return custom ? `<img class="custom-brand-img" src="${custom}" alt="${key}" />` : (BRAND_SVGS[key] || "");
+    }
+
+    function renderMobile() {
+      const todayData = getTodayOnlyData(), nowMin = getClock().getHours() * 60 + getClock().getMinutes();
+      document.getElementById("mobile-brand-head").innerHTML = renderBrandHeader(mobileGroup, todayData);
+      const itens = todayData.grupos?.[mobileGroup]?.itens || [];
+      let noteCounter = 0; const footnotes = [];
+      const listHtml = itens.length ? itens.map((it, i) => {
+        const next = itens.slice(i + 1).find(x => x.hora !== it.hora);
+        const st = statusOf(it.hora, null, next?.hora, nowMin);
+        const chk = st === "done" ? "✓" : (st === "active" ? "▶" : "•");
+        let supHtml = "";
+        if (it.hasObs && String(it.obs || "").trim()) {
+          const sup = SUPERSCRIPTS[noteCounter] || `(${noteCounter + 1})`;
+          footnotes.push(`<span class="footnote-item"><strong>${sup}</strong> ${escapeHtml(it.obs.trim())}</span>`);
+          supHtml = `<span class="note-sup">${sup}</span>`;
+          noteCounter++;
+        }
+        return `<div class="m-row ${st}"><span class="m-chk">${chk}</span><span class="m-hr">${it.hora.replace(":", "h")}</span><div><span>${escapeHtml(it.nome)}${supHtml}</span>${it.local ? `<span class="m-plc">${escapeHtml(it.local)}</span>` : ""}</div></div>`;
+      }).join("") : `<div style="padding:18px;text-align:center;color:#64748b;font-weight:600;">Nenhuma atividade cadastrada para hoje nesta faixa etária.</div>`;
+      document.getElementById("mobile-list").innerHTML = listHtml;
+      document.getElementById("mobile-footnotes").innerHTML = footnotes.length ? `<div class="footnote" style="margin-top:8px;">${footnotes.join("")}</div>` : "";
+    }
+
+    function render(rebuildSlides = true) {
+      checkRainDayRollover(); applyHighlightColor(); syncRainButton();
+      const weather = getActiveWeather(), dayData = getActiveDayData();
+      applyBackground(dayData);
+      const now = getClock(), nowMin = now.getHours() * 60 + now.getMinutes(), dayInfo = DAYS.find(d => d.key === getActiveDayKey());
+      document.getElementById("tv-titulo").textContent = dayData.titulo || "Programação de Lazer";
+      document.getElementById("tv-data").textContent = `${dayInfo?.full || ""} • ${now.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })}`;
+      document.getElementById("relogio").textContent = now.toLocaleTimeString("pt-BR", { hour12: false, timeZone: "America/Sao_Paulo" });
+      const weatherTag = weather === "chuva" ? " • CHUVA" : "";
+      document.getElementById("mode-pill").textContent = week.mode === "manual"
+        ? `MANUAL: ${dayInfo?.label.toUpperCase()}${weatherTag}${simTime ? ` • SIM ${simTime}` : ""}`
+        : `AUTOMÁTICO${weatherTag}${simTime ? ` • SIM ${simTime}` : ""}`;
+
+      renderMobile();
+      const totalSlides = 1 + (dayData.extras?.length || 0);
+      if (slideIdx >= totalSlides) slideIdx = 0;
+      document.getElementById("app").classList.toggle("extra-mode", slideIdx > 0);
+
+      if (rebuildSlides) {
+        const quadsHTML = ["mini", "adolescentes", "muvuca", "adultos"].map(k => {
+          const g = dayData.grupos[k], itens = g.itens || [], denseClass = itens.length >= 13 ? "dense" : "";
+          let noteCounter = 0; const footnotes = [];
+          const rows = itens.map((it, i) => {
+            const next = itens.slice(i + 1).find(x => x.hora !== it.hora);
+            const st = statusOf(it.hora, null, next?.hora, nowMin);
+            const chk = st === "done" ? "✓" : (st === "active" ? "▶" : "•");
+            let supHtml = "";
+            if (it.hasObs && String(it.obs || "").trim()) {
+              const sup = SUPERSCRIPTS[noteCounter] || `(${noteCounter + 1})`;
+              footnotes.push(`<span class="footnote-item"><strong>${sup}</strong> ${escapeHtml(it.obs.trim())}</span>`);
+              supHtml = `<span class="note-sup">${sup}</span>`;
+              noteCounter++;
+            }
+            return `<div class="row ${st} ${denseClass}"><span class="chk">${chk}</span><span class="hr">${it.hora.replace(":", "h")}</span><span class="desc">${escapeHtml(it.nome)}${supHtml}${it.local ? ` <span class="plc">— ${escapeHtml(it.local)}</span>` : ""}</span></div>`;
+          }).join("");
+          return `<section class="window-card"><div class="brand-head">${renderBrandHeader(k, dayData)}</div><div class="rows">${rows}</div>${footnotes.length ? `<div class="footnote">${footnotes.join("")}</div>` : ""}</section>`;
+        }).join("");
+
+        const hlHTML = (dayData.destaques || []).slice(0, 9).map(d => {
+          const st = statusOf(d.hora, d.fim, null, nowMin);
+          const tag = st === "done" ? "✓" : (st === "active" ? "AGORA" : "");
+          const media = d.img ? `<img src="${d.img}" alt="${escapeHtml(d.nome)}" />` : (SVG_ICONS[d.icon] || SVG_ICONS.sparkle);
+          return `<div class="hl-box ${st}"><span class="hl-tag">${tag}</span><div class="hl-icon">${media}</div><div class="hl-name">${escapeHtml(d.nome)}</div><div class="hl-meta">Às ${d.hora.replace(":", "h")}${d.local ? ` • ${escapeHtml(d.local)}` : ""}</div></div>`;
+        }).join("");
+
+        let html = `<div class="slide ${slideIdx === 0 ? "active" : ""}"><div class="main-grid"><div class="quads-grid">${quadsHTML}</div><aside class="highlights-panel"><div class="window-head"><h2 class="hdr-destaques">Destaques do Dia</h2></div><div class="hl-grid">${hlHTML}</div></aside></div></div>`;
+        (dayData.extras || []).forEach((ex, i) => {
+          const idx = i + 1;
+          html += `<div class="slide ${slideIdx === idx ? "active" : ""}"><div class="extra-img-wrap">${ex.img ? `<img src="${ex.img}" alt="${escapeHtml(ex.titulo)}" />` : `<div class="extra-empty">${escapeHtml(ex.titulo)}<br/><small style="font-weight:400;opacity:0.8">Envie a imagem em Ctrl+E → Telas Extras</small></div>`}</div></div>`;
+        });
+        document.getElementById("slides-wrap").innerHTML = html;
+      }
+      document.getElementById("slide-indicators").innerHTML = Array.from({ length: totalSlides }).map((_, i) => `<span class="ind-pill ${i === slideIdx ? "active" : ""}"></span>`).join("");
+    }
+
+    let lastTick = performance.now();
+    function tick(nowMs) {
+      const dt = nowMs - lastTick; lastTick = nowMs;
+      const editorOpen = document.getElementById("editor").classList.contains("open");
+      const dayData = getActiveDayData(), totalSlides = 1 + (dayData.extras?.length || 0);
+      if (!editorOpen) {
+        slideElapsedMs += dt;
+        const dur = getSlideDurationMs(dayData, slideIdx);
+        if (slideElapsedMs >= dur) { slideElapsedMs = 0; slideIdx = (slideIdx + 1) % totalSlides; render(true); }
+        document.getElementById("progress-fill").style.width = `${Math.min(100, (slideElapsedMs / dur) * 100)}%`;
+      }
+      const realKey = getRealDayKey();
+      if (realKey !== lastRealDayKey) { lastRealDayKey = realKey; checkRainDayRollover(); slideIdx = 0; slideElapsedMs = 0; render(true); }
+      requestAnimationFrame(tick);
+    }
+
+    function goToSlide(delta) {
+      const totalSlides = 1 + (getActiveDayData().extras?.length || 0);
+      if (totalSlides <= 1) return;
+      slideIdx = (slideIdx + delta + totalSlides) % totalSlides; slideElapsedMs = 0;
+      document.getElementById("progress-fill").style.width = "0%";
+      render(true);
+    }
+
+    function compressImage(file, maxW, maxH, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * ratio); canvas.height = Math.round(img.height * ratio);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function readRawIfLight(file, maxBytes, fallbackW, fallbackH, quality, cb) {
+      if ((file.type === "image/png" || file.type === "image/webp") && file.size <= maxBytes) {
+        const reader = new FileReader(); reader.onload = () => cb(reader.result); reader.readAsDataURL(file); return;
+      }
+      compressImage(file, fallbackW, fallbackH, quality, cb);
+    }
+
+    function requestEditorAccess() { currentUser ? openEditor() : openAuthModal(); }
+    function openAuthModal() {
+      document.getElementById("auth-err").textContent = "";
+      if (currentUser?.email) document.getElementById("auth-email-input").value = currentUser.email;
+      const passInput = document.getElementById("auth-password-input");
+      passInput.value = "";
+      document.getElementById("auth-modal").classList.add("open");
+      setTimeout(() => (currentUser?.email ? passInput : document.getElementById("auth-email-input")).focus(), 50);
+    }
+    function closeAuthModal() { document.getElementById("auth-modal").classList.remove("open"); }
+    async function submitEditorLogin(ev) {
+      ev.preventDefault();
+      const email = document.getElementById("auth-email-input").value.trim();
+      const pass = document.getElementById("auth-password-input").value;
+      const btn = document.getElementById("auth-submit-btn");
+      document.getElementById("auth-err").textContent = "";
+      btn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        closeAuthModal();
+        openEditor();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("auth-err").textContent = "E-mail ou senha inválidos.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    async function logoutEditor() {
+      closeEditor();
+      try { await signOut(auth); } catch (err) { console.error(err); }
+    }
+    function openEditor() {
+      editorDay = getActiveDayKey(); editorWeather = getActiveWeather();
+      document.getElementById("mode-select").value = week.mode;
+      syncRainButton();
+      document.getElementById("editor").classList.add("open");
+      renderDayBar(); renderTab();
+    }
+    function closeEditor() { document.getElementById("editor").classList.remove("open"); slideElapsedMs = 0; render(true); }
+
+    function selectEditorDay(dayKey, weather) {
+      editorDay = dayKey; editorWeather = weather; week.manualDay = dayKey;
+      renderDayBar(); renderTab(); render(true);
+    }
+    function renderDayBar() {
+      const bar = document.getElementById("ed-daybar");
+      const opts = DAYS.map(d => `<option value="${d.key}">${d.full}</option>`).join("");
+      const solButtons = DAYS.map(d => `<button class="day-btn ${editorWeather === "sol" && editorDay === d.key ? "active" : ""}" onclick="selectEditorDay('${d.key}','sol')">${d.label}</button>`).join("");
+      const chuvaButtons = DAYS.map(d => `<button class="day-btn ${editorWeather === "chuva" && editorDay === d.key ? "active" : ""}" onclick="selectEditorDay('${d.key}','chuva')">${d.label}</button>`).join("");
+      bar.innerHTML = `
+        <div class="ed-dayrow">${solButtons}<span class="weather-icon-badge" title="Programação Sol">☀️</span></div>
+        <div class="ed-dayrow">${chuvaButtons}<span class="weather-icon-badge" title="Programação Chuva">🌧️</span>
+          <span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:0.84rem;font-weight:700;flex-wrap:wrap;">
+            Duplicar para: <select id="dup-target">${opts}</select>
+            <select id="dup-weather"><option value="sol">☀️ Sol</option><option value="chuva">🌧️ Chuva</option></select>
+            <button class="btn btn-warn" onclick="duplicateDay()">Duplicar</button>
+          </span>
+        </div>`;
+    }
+    function duplicateDay() {
+      const targetDay = document.getElementById("dup-target").value, targetWeather = document.getElementById("dup-weather").value;
+      if (targetDay === editorDay && targetWeather === editorWeather) return alert("Escolha outro dia ou clima para duplicar.");
+      const targetInfo = DAYS.find(d => d.key === targetDay);
+      week[targetWeather][targetDay] = structuredClone(week[editorWeather][editorDay]);
+      week[targetWeather][targetDay].titulo = `Programação — ${targetInfo.full} — ${targetWeather === "chuva" ? "Chuva" : "Sol"}`;
+      alert(`Duplicado para ${targetInfo.full} (${targetWeather === "chuva" ? "Chuva" : "Sol"})!`);
+    }
+    function switchTab(t) { activeTab = t; document.querySelectorAll(".ed-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t)); renderTab(); }
+
+    function renderTab() {
+      const dData = getEditorDayData();
+      dData.logosCustom = dData.logosCustom || { mini: "", adolescentes: "", muvuca: "", adultos: "" };
+      const body = document.getElementById("ed-body");
+
+      if (["mini", "adolescentes", "muvuca", "adultos"].includes(activeTab)) {
+        const g = dData.grupos[activeTab];
+        const rows = g.itens.map((it, i) => `
+          <div class="ed-row-wrap">
+            <div class="ed-row">
+              <input type="time" value="${it.hora}" data-grp="${activeTab}" data-idx="${i}" data-field="hora" class="ed-item-inp" />
+              <input type="text" placeholder="Atividade" value="${escapeHtml(it.nome)}" data-grp="${activeTab}" data-idx="${i}" data-field="nome" class="ed-item-inp" />
+              <input type="text" placeholder="Local" value="${escapeHtml(it.local || "")}" data-grp="${activeTab}" data-idx="${i}" data-field="local" class="ed-item-inp" />
+              <label class="ed-note-chk"><input type="checkbox" ${it.hasObs ? "checked" : ""} data-grp="${activeTab}" data-idx="${i}" class="ed-obs-chk" /> Nota</label>
+              <button class="btn-danger" data-grp="${activeTab}" data-idx="${i}" onclick="removeItem(this)">✕</button>
+            </div>
+            ${it.hasObs ? `<input type="text" class="ed-note-input" placeholder="Observação da atividade (¹ ²...)" value="${escapeHtml(it.obs || "")}" data-grp="${activeTab}" data-idx="${i}" />` : ""}
+          </div>`).join("");
+        body.innerHTML = `
+          <div class="ed-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:170px;background:#fff;padding:6px;border-radius:6px;border:1px solid #cbd5e1;">${renderBrandHeader(activeTab, dData)}</div>
+              <label class="btn btn-muted" style="cursor:pointer;">Trocar logo por imagem <input type="file" accept="image/*" hidden onchange="onLogoImg('${activeTab}', event)" /></label>
+              ${dData.logosCustom[activeTab] ? `<button class="btn btn-muted" onclick="getEditorDayData().logosCustom['${activeTab}']='';renderTab()">Usar SVG nítido</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-muted" onclick="getEditorDayData().grupos['${activeTab}'].itens.sort((a,b)=>a.hora.localeCompare(b.hora));renderTab()">Ordenar por hora</button>
+              <button class="btn btn-primary" onclick="getEditorDayData().grupos['${activeTab}'].itens.push({hora:'12:00',nome:'',local:'',hasObs:false,obs:''});renderTab()">+ Nova atividade</button>
+            </div>
+          </div>${rows}`;
+        body.querySelectorAll(".ed-item-inp").forEach(el => el.addEventListener("change", () => { getEditorDayData().grupos[el.dataset.grp].itens[Number(el.dataset.idx)][el.dataset.field] = el.value; }));
+        body.querySelectorAll(".ed-obs-chk").forEach(el => el.addEventListener("change", () => { getEditorDayData().grupos[el.dataset.grp].itens[Number(el.dataset.idx)].hasObs = el.checked; renderTab(); }));
+        body.querySelectorAll(".ed-note-input").forEach(el => el.addEventListener("input", () => { getEditorDayData().grupos[el.dataset.grp].itens[Number(el.dataset.idx)].obs = el.value; }));
+      } else if (activeTab === "destaques") {
+        const opts = Object.keys(SVG_ICONS).map(k => `<option value="${k}">${k}</option>`).join("");
+        body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Destaques do Dia (até 9 cards)</strong><button class="btn btn-primary" onclick="getEditorDayData().destaques.push({hora:'14:00',fim:'15:00',nome:'',local:'',icon:'sparkle',img:''});renderTab()">+ Novo destaque</button></div>` +
+          dData.destaques.map((d, i) => `
+            <div class="ed-card">
+              <div style="display:grid;grid-template-columns:88px 88px 1.2fr 1fr 110px 40px;gap:8px;align-items:start;">
+                <input type="time" value="${d.hora}" onchange="getEditorDayData().destaques[${i}].hora=this.value" />
+                <input type="time" value="${d.fim || ""}" onchange="getEditorDayData().destaques[${i}].fim=this.value" />
+                <textarea rows="1" class="hl-multi-ta" data-idx="${i}" data-field="nome">${escapeHtml(d.nome)}</textarea>
+                <textarea rows="1" class="hl-multi-ta" data-idx="${i}" data-field="local">${escapeHtml(d.local || "")}</textarea>
+                <select onchange="getEditorDayData().destaques[${i}].icon=this.value">${opts.replace(`value="${d.icon}"`, `value="${d.icon}" selected`)}</select>
+                <button class="btn-danger" onclick="getEditorDayData().destaques.splice(${i},1);renderTab()">✕</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <label class="btn btn-muted" style="cursor:pointer;">Subir imagem <input type="file" accept="image/*" hidden onchange="onDestaqueImg(${i}, event)" /></label>
+                ${d.img ? `<img src="${d.img}" class="preview-thumb" style="max-height:50px;" /><button class="btn btn-muted" onclick="getEditorDayData().destaques[${i}].img='';renderTab()">Remover</button>` : `<span style="font-size:0.82rem;color:#64748b;">Ícone SVG (${d.icon}) • Ctrl+Enter quebra linha</span>`}
+              </div>
+            </div>`).join("");
+        body.querySelectorAll(".hl-multi-ta").forEach(ta => {
+          autoResizeTextarea(ta);
+          ta.addEventListener("keydown", ev => {
+            if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+              ev.preventDefault();
+              const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? ta.value.length;
+              ta.value = ta.value.slice(0, s) + "\n" + ta.value.slice(e);
+              ta.setSelectionRange(s + 1, s + 1); autoResizeTextarea(ta);
+              getEditorDayData().destaques[Number(ta.dataset.idx)][ta.dataset.field] = ta.value; render(true);
+            }
+          });
+          ta.addEventListener("input", () => { autoResizeTextarea(ta); getEditorDayData().destaques[Number(ta.dataset.idx)][ta.dataset.field] = ta.value; render(true); });
+        });
+      } else if (activeTab === "extras") {
+        body.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>Telas Extras</strong><button class="btn btn-primary" onclick="getEditorDayData().extras.push({titulo:'Nova Tela',duracao:12,img:''});renderTab()">+ Nova tela</button></div>` +
+          dData.extras.map((ex, i) => `
+            <div class="ed-card">
+              <div style="display:grid;grid-template-columns:1fr 110px auto 40px;gap:8px;align-items:center;">
+                <input type="text" value="${escapeHtml(ex.titulo)}" onchange="getEditorDayData().extras[${i}].titulo=this.value" />
+                <label style="font-size:0.8rem;font-weight:700;">Seg: <input type="number" min="3" max="180" value="${ex.duracao || 12}" style="width:62px;" onchange="getEditorDayData().extras[${i}].duracao=Number(this.value)||12" /></label>
+                <label class="btn btn-primary" style="cursor:pointer;">Imagem <input type="file" accept="image/*" hidden onchange="onExtraImg(${i}, event)" /></label>
+                <button class="btn-danger" onclick="getEditorDayData().extras.splice(${i},1);renderTab()">✕</button>
+              </div>
+              ${ex.img ? `<div style="display:flex;align-items:center;gap:12px;"><img src="${ex.img}" class="preview-thumb" /><button class="btn btn-muted" onclick="getEditorDayData().extras[${i}].img='';renderTab()">Remover</button></div>` : `<span style="font-size:0.84rem;color:#64748b;">Sem imagem enviada.</span>`}
+            </div>`).join("");
+      } else {
+        const presets = [{ label: "Verde", hex: "#16a34a" }, { label: "Amarelo", hex: "#ca8a04" }, { label: "Azul", hex: "#0284c7" }, { label: "Roxo", hex: "#7c3aed" }, { label: "Coral", hex: "#ea580c" }];
+        body.innerHTML = `
+          <div class="ed-card"><strong>Conta de Edição</strong><span style="font-size:0.84rem;color:#475569;">Autenticado como: <strong>${escapeHtml(currentUser?.email || "")}</strong> (gerenciado no Firebase Authentication).</span></div>
+          <div class="ed-card"><strong>Cor do Highlight das Atividades</strong><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><input type="color" value="${week.highlightColor || "#16a34a"}" oninput="week.highlightColor=this.value;applyHighlightColor();render(true)" style="width:56px;height:36px;padding:2px;cursor:pointer;" />${presets.map(p => `<button class="btn btn-muted" onclick="week.highlightColor='${p.hex}';applyHighlightColor();renderTab();render(true)">${p.label}</button>`).join("")}</div></div>
+          <div class="ed-card"><strong>Tempos de Rotação</strong><label>Tempo da tela de Programação (segundos): <input type="number" min="3" max="300" value="${dData.tempoProgramacao || 25}" onchange="getEditorDayData().tempoProgramacao=Number(this.value)||25" style="width:90px;margin-left:8px;" /></label></div>
+          <div class="ed-card"><strong>Plano de Fundo do Dia</strong><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><label class="btn btn-primary" style="cursor:pointer;">Subir fundo <input type="file" accept="image/*" hidden onchange="onBgImg(event)" /></label><button class="btn btn-muted" onclick="getEditorDayData().bgImage='';renderTab();render(true)">Fundo padrão</button><label style="font-size:0.86rem;">Opacidade: <input type="range" min="0.2" max="1" step="0.05" value="${dData.bgOpacity ?? 1}" oninput="getEditorDayData().bgOpacity=Number(this.value);applyBackground(getEditorDayData())" /></label></div>${dData.bgImage ? `<img src="${dData.bgImage}" class="preview-thumb" />` : ""}</div>
+          <div class="ed-card"><strong>Título e Simulação de Horário</strong><label>Título: <input type="text" value="${escapeHtml(dData.titulo)}" onchange="getEditorDayData().titulo=this.value" style="width:100%;margin-top:4px;" /></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><label>Simular hora: <input type="time" value="${simTime || ""}" onchange="simTime=this.value||null;render(true)" /></label><button class="btn btn-muted" onclick="simTime=null;renderTab();render(true)">Hora real</button></div></div>`;
+      }
+    }
+
+    function removeItem(btn) { getEditorDayData().grupos[btn.dataset.grp].itens.splice(Number(btn.dataset.idx), 1); renderTab(); }
+    function onLogoImg(key, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_500_000, 520, 140, 0.88, r => { getEditorDayData().logosCustom[key] = r; renderTab(); }); }
+    function onDestaqueImg(i, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_000_000, 480, 480, 0.86, r => { getEditorDayData().destaques[i].img = r; renderTab(); }); }
+    function onExtraImg(i, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 2_500_000, 3840, 2160, 0.94, r => { getEditorDayData().extras[i].img = r; renderTab(); }); }
+    function onBgImg(ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 2_000_000, 1920, 1080, 0.85, r => { getEditorDayData().bgImage = r; renderTab(); applyBackground(getEditorDayData()); }); }
+
+    function downloadCSVTemplate() {
+      const lines = ["dia;clima;faixa;hora;atividade;local;obs", "seg;sol;mini;10:00;Encontro com Tios;Frente ao Hotel;", "seg;chuva;mini;10:00;Caça ao Tesouro;Salão de Jogos;", "seg;sol;adultos;10:00;Clínica de Tênis;Quadras de Tênis;Vagas limitadas"];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "modelo-atividades.csv"; a.click();
+    }
+    function parseWeatherValue(raw) {
+      const v = String(raw || "").trim().toLowerCase();
+      return v === "chuva" || v === "rain" ? "chuva" : (v === "sol" || v === "sun" ? "sol" : null);
+    }
+    function importCSV(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const lines = String(reader.result || "").replace(/^\uFEFF/, "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) return alert("CSV vazio.");
+        const sep = lines[0].includes(";") ? ";" : ",";
+        const hasWeatherCol = lines[0].split(sep).map(c => c.trim().replace(/^"|"$/g, "").toLowerCase()).includes("clima");
+        const validDays = new Set(DAYS.map(d => d.key)), validGroups = new Set(["mini", "adolescentes", "muvuca", "adultos"]);
+        const imported = { sol: {}, chuva: {} }; let total = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ""));
+          const [dia, clima, faixa, hora, nome, local, obs] = hasWeatherCol
+            ? [cols[0], parseWeatherValue(cols[1]) || editorWeather, cols[2], normalizeTime(cols[3]), cols[4], cols[5] || "", cols[6] || ""]
+            : [cols[0], editorWeather, cols[1], normalizeTime(cols[2]), cols[3], cols[4] || "", cols[5] || ""];
+          if (!validDays.has((dia || "").toLowerCase()) || !validGroups.has((faixa || "").toLowerCase()) || !hora || !nome) continue;
+          const d = dia.toLowerCase(), g = faixa.toLowerCase();
+          imported[clima][d] = imported[clima][d] || {}; imported[clima][d][g] = imported[clima][d][g] || [];
+          imported[clima][d][g].push({ hora, nome, local, hasObs: Boolean(obs), obs }); total++;
+        }
+        if (!total) return alert("Nenhuma atividade válida encontrada.");
+        ["sol", "chuva"].forEach(c => Object.entries(imported[c]).forEach(([d, fs]) => Object.entries(fs).forEach(([g, itens]) => {
+          itens.sort((a, b) => a.hora.localeCompare(b.hora)); week[c][d].grupos[g].itens = itens;
+        })));
+        await persistWeek(true); renderTab(); render(true);
+        alert(`${total} atividade(s) importada(s) e sincronizada(s)!`);
+      };
+      reader.readAsText(f, "UTF-8"); ev.target.value = "";
+    }
+
+    async function saveAndClose() { if (await persistWeek(true)) closeEditor(); }
+
+    Object.assign(window, {
+      changeMode: m => { week.mode = m; render(true); },
+      toggleRainMode, closeAuthModal, submitEditorLogin, logoutEditor, closeEditor, selectEditorDay, duplicateDay, switchTab,
+      selectMobileGroup: g => { mobileGroup = g; document.querySelectorAll(".m-age-btn").forEach(b => b.classList.toggle("active", b.dataset.group === g)); renderMobile(); },
+      removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
+      getEditorDayData, applyHighlightColor, render
+    });
+
+    window.addEventListener("keydown", e => {
+      if ((e.ctrlKey && e.key.toLowerCase() === "e") || (e.altKey && e.key.toLowerCase() === "e")) {
+        e.preventDefault();
+        const modal = document.getElementById("editor"), auth = document.getElementById("auth-modal");
+        if (modal.classList.contains("open")) closeEditor();
+        else if (auth.classList.contains("open")) closeAuthModal();
+        else requestEditorAccess();
+        return;
+      }
+      if (document.getElementById("editor").classList.contains("open") || document.getElementById("auth-modal").classList.contains("open")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); goToSlide(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goToSlide(-1); }
+    });
+
+    render(true);
+    fetchWeather();
+    setInterval(() => render(true), 1000);
+    setInterval(fetchWeather, 15 * 60 * 1000);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

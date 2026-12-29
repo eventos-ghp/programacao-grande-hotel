@@ -782,7 +782,7 @@
           adultos: { titulo: "Adultos", idade: "& Melhor Idade", itens: [] }
         },
         destaques: [],
-        extras: [{ titulo: "Piscina", duracao: 12, img: "" }, { titulo: "Pizzaria", duracao: 12, img: "" }]
+        extras: [{ titulo: "Piscina", duracao: 12, img: "/imagens/piscina.jpg" }, { titulo: "Pizzaria", duracao: 12, img: "" }]
       };
     }
     function createDefaultWeek() {
@@ -886,7 +886,7 @@
         }
         const byteSize = new Blob([JSON.stringify(payload)]).size;
         if (byteSize > MAX_FIRESTORE_BYTES) {
-          alert(`Salvo localmente, mas os dados passaram do limite de 1 MiB do Firestore (~${Math.round(byteSize / 1024)} KB). Remova ou comprima imagens das Telas Extras.`);
+          alert(`Salvo localmente, mas os dados passaram do limite de 1 MiB do Firestore (~${Math.round(byteSize / 1024)} KB). Remova imagens base64 das Telas Extras e use /imagens/nome.jpg.`);
           return false;
         }
         try {
@@ -1044,7 +1044,7 @@
         let html = `<div class="slide ${slideIdx === 0 ? "active" : ""}"><div class="main-grid"><div class="quads-grid">${quadsHTML}</div><aside class="highlights-panel"><div class="window-head"><h2 class="hdr-destaques">Destaques do Dia</h2></div><div class="hl-grid">${hlHTML}</div></aside></div></div>`;
         (dayData.extras || []).forEach((ex, i) => {
           const idx = i + 1;
-          html += `<div class="slide ${slideIdx === idx ? "active" : ""}"><div class="extra-img-wrap">${ex.img ? `<img src="${ex.img}" alt="${escapeHtml(ex.titulo)}" />` : `<div class="extra-empty">${escapeHtml(ex.titulo)}<br/><small style="font-weight:400;opacity:0.8">Envie a imagem em Ctrl+E → Telas Extras</small></div>`}</div></div>`;
+          html += `<div class="slide ${slideIdx === idx ? "active" : ""}"><div class="extra-img-wrap">${ex.img ? `<img src="${escapeHtml(ex.img)}" alt="${escapeHtml(ex.titulo)}" />` : `<div class="extra-empty">${escapeHtml(ex.titulo)}<br/><small style="font-weight:400;opacity:0.8">Informe /imagens/nome.jpg em Ctrl+E → Telas Extras</small></div>`}</div></div>`;
         });
         document.getElementById("slides-wrap").innerHTML = html;
       }
@@ -1232,16 +1232,19 @@
           ta.addEventListener("input", () => { autoResizeTextarea(ta); getEditorDayData().destaques[Number(ta.dataset.idx)][ta.dataset.field] = ta.value; render(true); });
         });
       } else if (activeTab === "extras") {
-        body.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong>Telas Extras</strong><button class="btn btn-primary" onclick="getEditorDayData().extras.push({titulo:'Nova Tela',duracao:12,img:''});renderTab()">+ Nova tela</button></div>` +
+        body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Telas Extras (use o caminho da pasta /imagens/)</strong><button class="btn btn-primary" onclick="getEditorDayData().extras.push({titulo:'Nova Tela',duracao:12,img:''});renderTab()">+ Nova tela</button></div>` +
           dData.extras.map((ex, i) => `
             <div class="ed-card">
-              <div style="display:grid;grid-template-columns:1fr 110px auto 40px;gap:8px;align-items:center;">
-                <input type="text" value="${escapeHtml(ex.titulo)}" onchange="getEditorDayData().extras[${i}].titulo=this.value" />
+              <div style="display:grid;grid-template-columns:1fr 110px 40px;gap:8px;align-items:center;">
+                <input type="text" placeholder="Título (ex: Piscina)" value="${escapeHtml(ex.titulo)}" onchange="getEditorDayData().extras[${i}].titulo=this.value" />
                 <label style="font-size:0.8rem;font-weight:700;">Seg: <input type="number" min="3" max="180" value="${ex.duracao || 12}" style="width:62px;" onchange="getEditorDayData().extras[${i}].duracao=Number(this.value)||12" /></label>
-                <label class="btn btn-primary" style="cursor:pointer;">Imagem <input type="file" accept="image/*" hidden onchange="onExtraImg(${i}, event)" /></label>
                 <button class="btn-danger" onclick="getEditorDayData().extras.splice(${i},1);renderTab()">✕</button>
               </div>
-              ${ex.img ? `<div style="display:flex;align-items:center;gap:12px;"><img src="${ex.img}" class="preview-thumb" /><button class="btn btn-muted" onclick="getEditorDayData().extras[${i}].img='';renderTab()">Remover</button></div>` : `<span style="font-size:0.84rem;color:#64748b;">Sem imagem enviada.</span>`}
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+                <input type="text" placeholder="/imagens/piscina.jpg ou https://..." value="${escapeHtml(ex.img || "")}" onchange="getEditorDayData().extras[${i}].img=this.value.trim();renderTab()" />
+                <label class="btn btn-muted" style="cursor:pointer;" title="Opcional: só use se for bem leve">Upload <input type="file" accept="image/*" hidden onchange="onExtraImg(${i}, event)" /></label>
+              </div>
+              ${ex.img ? `<div style="display:flex;align-items:center;gap:12px;"><img src="${escapeHtml(ex.img)}" class="preview-thumb" /><button class="btn btn-muted" onclick="getEditorDayData().extras[${i}].img='';renderTab()">Remover</button></div>` : `<span style="font-size:0.84rem;color:#64748b;">Dica: suba a foto na pasta <b>imagens/</b> do GitHub e digite <code>/imagens/nome-da-foto.jpg</code></span>`}
             </div>`).join("");
       } else {
         const presets = [{ label: "Verde", hex: "#16a34a" }, { label: "Amarelo", hex: "#ca8a04" }, { label: "Azul", hex: "#0284c7" }, { label: "Roxo", hex: "#7c3aed" }, { label: "Coral", hex: "#ea580c" }];
@@ -1257,7 +1260,7 @@
     function removeItem(btn) { getEditorDayData().grupos[btn.dataset.grp].itens.splice(Number(btn.dataset.idx), 1); renderTab(); }
     function onLogoImg(key, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_500_000, 520, 140, 0.88, r => { getEditorDayData().logosCustom[key] = r; renderTab(); }); }
     function onDestaqueImg(i, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_000_000, 480, 480, 0.86, r => { getEditorDayData().destaques[i].img = r; renderTab(); }); }
-    function onExtraImg(i, ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1600, 900, 0.78, r => { getEditorDayData().extras[i].img = r; renderTab(); }); }
+    function onExtraImg(i, ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1280, 720, 0.65, r => { getEditorDayData().extras[i].img = r; renderTab(); }); }
     function onBgImg(ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1920, 1080, 0.75, r => { getEditorDayData().bgImage = r; renderTab(); applyBackground(getEditorDayData()); }); }
 
     function downloadCSVTemplate() {

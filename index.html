@@ -566,19 +566,21 @@
       const wd = dateObj.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Sao_Paulo" }).toLowerCase();
       return ({ mon: "seg", tue: "ter", wed: "qua", thu: "qui", fri: "sex", sat: "sab", sun: "dom" })[wd] || "seg";
     }
-    function getEffectiveDayKey(dateObj = new Date()) {
-      const delayHours = Math.max(0, Math.min(12, Number(week?.rolloverDelayHours) || 0));
+    function getEffectiveDayKey(dateObj = new Date(), weekObj = null) {
+      const src = weekObj || (typeof week !== "undefined" ? week : null);
+      const delayHours = Math.max(0, Math.min(12, Number(src?.rolloverDelayHours) || 0));
       const shifted = new Date(dateObj.getTime() - delayHours * 3600 * 1000);
       return getCalendarDayKey(shifted);
     }
-    function getOvernightCutoffMin() {
-      const raw = Number(week?.overnightCutoffMin);
-      return Number.isFinite(raw) ? Math.max(0, Math.min(600, raw)) : 360; // até 06:00 por padrão
+    function getOvernightCutoffMin(weekObj = null) {
+      const src = weekObj || (typeof week !== "undefined" ? week : null);
+      const raw = Number(src?.overnightCutoffMin);
+      return Number.isFinite(raw) ? Math.max(0, Math.min(600, raw)) : 360;
     }
-    function toTimelineMin(hhmm) {
+    function toTimelineMin(hhmm, cutoffMin = null) {
       const [h, m] = (hhmm || "00:00").split(":").map(Number);
       const total = (h || 0) * 60 + (m || 0);
-      const cutoff = getOvernightCutoffMin();
+      const cutoff = cutoffMin !== null ? cutoffMin : getOvernightCutoffMin();
       return total < cutoff ? total + 1440 : total;
     }
     function createEmptyDay(titulo, weatherLabel) {
@@ -611,7 +613,7 @@
         overnightCutoffMin: 360,
         mobileVisibleDays: DAYS.map(d => d.key),
         highlightColor: "#16a34a",
-        rainMode: { active: false, dayKey: getEffectiveDayKey() },
+        rainMode: { active: false, dayKey: getCalendarDayKey() },
         sol,
         chuva
       };
@@ -649,7 +651,7 @@
         ? merged.mobileVisibleDays.filter(k => validKeys.has(k))
         : def.mobileVisibleDays;
       merged.highlightColor = merged.highlightColor || "#16a34a";
-      merged.rainMode = merged.rainMode || { active: false, dayKey: getEffectiveDayKey() };
+      merged.rainMode = merged.rainMode || { active: false, dayKey: getEffectiveDayKey(new Date(), merged) };
       merged.sol = merged.sol || def.sol;
       merged.chuva = merged.chuva || def.chuva;
       DAYS.forEach(d => {
@@ -678,7 +680,15 @@
       return merged;
     }
 
-    let week = normalizeWeek(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+    function readLocalWeek() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    let week = normalizeWeek(readLocalWeek());
     const fbApp = initializeApp(firebaseConfig);
     const auth = getAuth(fbApp);
     const db = getFirestore(fbApp);
@@ -746,6 +756,10 @@
     function getActiveDayKey() { return week.mode === "manual" ? week.manualDay : getEffectiveDayKey(); }
     function getActiveWeather() { checkRainDayRollover(); return week.rainMode.active ? "chuva" : "sol"; }
     function getActiveDayData() { return week[getActiveWeather()]?.[getActiveDayKey()] || week.sol.seg; }
+    function getMobileVisibleDays() {
+      const eff = getEffectiveDayKey();
+      return Array.isArray(week.mobileVisibleDays) && week.mobileVisibleDays.length ? week.mobileVisibleDays : [eff];
+    }
     function getMobileDayData() {
       const visible = getMobileVisibleDays();
       if (!visible.includes(mobileSelectedDay)) {
@@ -753,11 +767,6 @@
       }
       const w = getActiveWeather();
       return week[w]?.[mobileSelectedDay] || week.sol[mobileSelectedDay] || week.sol.seg;
-    }
-    function getMobileVisibleDays() {
-      const eff = getEffectiveDayKey();
-      const configured = Array.isArray(week.mobileVisibleDays) && week.mobileVisibleDays.length ? week.mobileVisibleDays : [eff];
-      return configured;
     }
     function getEditorDayData() { return week[editorWeather]?.[editorDay] || week.sol.seg; }
     function applyHighlightColor() {
@@ -1154,7 +1163,7 @@
                 </select>
               </label>
               <label style="font-size:0.88rem;font-weight:700;">Manter atividades após 00h no mesmo dia até:
-                <select onchange="week.overnightCutoffMin=(Number(this.value)||6)*60;render(true)" style="margin-left:6px;">
+                <select onchange="week.overnightCutoffMin=(Number(this.value)||0)*60;render(true)" style="margin-left:6px;">
                   ${[0,3,4,5,6,7,8].map(h => `<option value="${h}" ${cutoffHours === h ? "selected" : ""}>${h === 0 ? "Desativado" : `${String(h).padStart(2,"0")}:00`}</option>`).join("")}
                 </select>
               </label>
@@ -1222,7 +1231,7 @@
       selectMobileDay: d => { mobileSelectedDay = d; renderMobile(); },
       toggleMobileVisibleDay, setMobileDaysPreset,
       removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
-      getEditorDayData, applyHighlightColor, render
+      getEditorDayData, applyHighlightColor, render, toTimelineMin
     });
 
     window.addEventListener("keydown", e => {

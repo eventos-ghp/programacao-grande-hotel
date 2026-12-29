@@ -583,6 +583,11 @@
       const cutoff = cutoffMin !== null ? cutoffMin : getOvernightCutoffMin();
       return total < cutoff ? total + 1440 : total;
     }
+    function getSortedGroupItems(itens) {
+      const list = Array.isArray(itens) ? itens.slice() : [];
+      const cutoff = getOvernightCutoffMin();
+      return list.sort((a, b) => toTimelineMin(a.hora, cutoff) - toTimelineMin(b.hora, cutoff));
+    }
     function createEmptyDay(titulo, weatherLabel) {
       return {
         titulo: `${titulo} — ${weatherLabel}`,
@@ -844,7 +849,7 @@
       const nowTimelineMin = isViewingCurrentDay ? getNowTimelineMin() : -1;
 
       document.getElementById("mobile-brand-head").innerHTML = renderBrandHeader(mobileGroup, dayData);
-      const itens = dayData.grupos?.[mobileGroup]?.itens || [];
+      const itens = getSortedGroupItems(dayData.grupos?.[mobileGroup]?.itens || []);
       let noteCounter = 0; const footnotes = [];
       const listHtml = itens.length ? itens.map((it, i) => {
         const next = itens.slice(i + 1).find(x => x.hora !== it.hora);
@@ -884,7 +889,7 @@
 
       if (rebuildSlides) {
         const quadsHTML = ["mini", "adolescentes", "muvuca", "adultos"].map(k => {
-          const g = dayData.grupos[k], itens = g.itens || [], denseClass = itens.length >= 13 ? "dense" : "";
+          const g = dayData.grupos[k], itens = getSortedGroupItems(g.itens || []), denseClass = itens.length >= 13 ? "dense" : "";
           let noteCounter = 0; const footnotes = [];
           const rows = itens.map((it, i) => {
             const next = itens.slice(i + 1).find(x => x.hora !== it.hora);
@@ -1077,7 +1082,7 @@
               ${dData.logosCustom[activeTab] ? `<button class="btn btn-muted" onclick="getEditorDayData().logosCustom['${activeTab}']='';renderTab()">Usar SVG nítido</button>` : ""}
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="btn btn-muted" onclick="getEditorDayData().grupos['${activeTab}'].itens.sort((a,b)=>toTimelineMin(a.hora)-toTimelineMin(b.hora));renderTab()">Ordenar por hora</button>
+              <button class="btn btn-muted" onclick="const d=getEditorDayData();d.grupos['${activeTab}'].itens.sort((a,b)=>toTimelineMin(a.hora)-toTimelineMin(b.hora));renderTab()">Ordenar por hora</button>
               <button class="btn btn-primary" onclick="getEditorDayData().grupos['${activeTab}'].itens.push({hora:'12:00',nome:'',local:'',hasObs:false,obs:''});renderTab()">+ Nova atividade</button>
             </div>
           </div>${rows}`;

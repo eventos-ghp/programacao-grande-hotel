@@ -236,7 +236,7 @@
     #app.extra-mode .extra-img-wrap img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; }
 
     /* 4 Janelas + Destaques */
-    .main-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: clamp(8px, 0.95vw, 16px); height: 100%; width: 100%; }
+    .main-grid { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: clamp(8px, 0.95vw, 16px); height: 100%; width: 100%; }
     .quads-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: clamp(6px, 0.75vw, 12px); height: 100%; min-height: 0; }
     .window-card {
       background: rgba(255, 255, 255, 0.96);
@@ -249,8 +249,8 @@
     .brand-head { display: flex; align-items: center; justify-content: center; min-height: clamp(26px, 3.5vh, 44px); border-bottom: 2px solid #d1d5db; padding-bottom: 2px; margin-bottom: 3px; flex-shrink: 0; }
     .brand-head svg { height: 100%; max-height: 40px; width: auto; max-width: 100%; display: block; }
     .brand-head img.custom-brand-img { max-height: 38px; max-width: 100%; object-fit: contain; }
-    .window-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #d1d5db; padding-bottom: 3px; margin-bottom: 4px; flex-shrink: 0; }
-    .hdr-destaques { color: #111827; text-transform: uppercase; font-size: clamp(0.9rem, 1.2vw, 1.38rem); font-weight: 900; }
+    .window-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #d1d5db; padding-bottom: 2px; margin-bottom: 3px; flex-shrink: 0; }
+    .hdr-destaques { color: #111827; text-transform: uppercase; font-size: clamp(0.95rem, 1.28vw, 1.48rem); font-weight: 900; }
     .rows { display: flex; flex-direction: column; justify-content: space-between; gap: 1px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
     .rows::-webkit-scrollbar { display: none; }
     .row { display: grid; grid-template-columns: 16px clamp(40px, 3.6vw, 58px) 1fr; align-items: center; gap: 4px; padding: 1px 4px; border-radius: 3px; font-size: clamp(0.66rem, 0.84vw, 1.02rem); line-height: 1.14; border: 1px solid transparent; }
@@ -267,60 +267,61 @@
     .footnote { font-size: clamp(0.56rem, 0.66vw, 0.8rem); font-weight: 700; color: #374151; text-align: left; margin-top: 2px; padding-top: 2px; border-top: 1px dashed #cbd5e1; flex-shrink: 0; line-height: 1.15; }
     .footnote-item { display: inline; margin-right: 10px; }
 
-    /* COLUNA DIREITA: DESTAQUES REDUZIDOS + QR CODE INFERIOR */
+    /* COLUNA DIREITA: DESTAQUES MAIORES + QR CODE INFERIOR */
     .highlights-panel {
       background: rgba(255, 255, 255, 0.96);
       border: 3px solid var(--border);
       border-radius: 6px;
-      padding: clamp(5px, 0.65vh, 9px) clamp(7px, 0.8vw, 11px);
+      padding: clamp(4px, 0.55vh, 7px) clamp(6px, 0.7vw, 10px);
       display: flex;
       flex-direction: column;
       height: 100%;
       min-height: 0;
-      gap: 6px;
+      gap: 4px;
       box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14);
     }
     .hl-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: clamp(4px, 0.45vw, 7px);
+      gap: clamp(3px, 0.4vw, 6px);
       flex: 1;
       min-height: 0;
     }
     .hl-box {
-      border: 1.8px solid #e5e7eb;
-      border-radius: 8px;
-      padding: clamp(3px, 0.35vw, 5px);
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: clamp(3px, 0.35vw, 6px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 1px;
+      gap: 2px;
       position: relative;
-      background: #fafafa;
+      background: linear-gradient(180deg, #ffffff 0%, #e7f5f1 100%);
+      box-shadow: 0 2px 0 rgba(17, 24, 39, 0.08);
       min-height: 0;
       overflow: hidden;
     }
     .hl-icon {
-      width: clamp(26px, 2.7vw, 46px);
-      height: clamp(26px, 2.7vw, 46px);
-      border-radius: 9px;
-      background: #e6f4f1;
-      border: 1.5px solid #135d66;
+      width: clamp(42px, 4.4vw, 74px);
+      height: clamp(42px, 4.4vw, 74px);
+      border-radius: 13px;
+      background: #cdece4;
+      border: 2px solid #135d66;
       color: #135d66;
       display: grid;
       place-items: center;
       overflow: hidden;
       flex-shrink: 0;
     }
-    .hl-icon svg { width: 60%; height: 60%; }
+    .hl-icon svg { width: 68%; height: 68%; }
     .hl-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .hl-name { font-size: clamp(0.58rem, 0.7vw, 0.86rem); font-weight: 800; line-height: 1.05; white-space: pre-line; }
-    .hl-meta { font-size: clamp(0.52rem, 0.6vw, 0.74rem); font-weight: 600; color: #374151; line-height: 1.05; white-space: pre-line; }
+    .hl-name { font-size: clamp(0.7rem, 0.88vw, 1.06rem); font-weight: 900; line-height: 1.06; white-space: pre-line; }
+    .hl-meta { font-size: clamp(0.6rem, 0.72vw, 0.88rem); font-weight: 700; color: #374151; line-height: 1.06; white-space: pre-line; }
     .hl-tag { position: absolute; top: 3px; right: 3px; font-size: clamp(0.48rem, 0.56vw, 0.66rem); font-weight: 900; padding: 1px 5px; border-radius: 999px; display: none; }
-    .hl-box.done { opacity: 0.65; background: #f3f4f6; }
+    .hl-box.done { opacity: 0.68; background: #eef2f6; }
     .hl-box.done .hl-tag { display: block; background: var(--ok); color: #fff; }
     .hl-box.active { background: var(--hl-bg); border-color: var(--hl-border); box-shadow: 0 0 0 2px color-mix(in srgb, var(--hl-border) 28%, transparent); }
     .hl-box.active .hl-tag { display: block; background: var(--hl-border); color: #fff; }
@@ -328,29 +329,29 @@
     .qr-panel {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-shrink: 0;
       background: #f8fafc;
       border: 2px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 9px;
     }
     .qr-box {
-      width: clamp(72px, 6.6vw, 102px);
-      height: clamp(72px, 6.6vw, 102px);
+      width: clamp(64px, 5.8vw, 90px);
+      height: clamp(64px, 5.8vw, 90px);
       background: #ffffff;
       border: 2px solid var(--border);
       border-radius: 6px;
-      padding: 6px;
+      padding: 5px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
     .qr-box svg, .qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
-    .qr-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .qr-copy strong { font-size: clamp(0.76rem, 0.95vw, 1.06rem); color: #164e57; line-height: 1.1; }
-    .qr-copy span { font-size: clamp(0.6rem, 0.72vw, 0.82rem); color: #374151; line-height: 1.15; }
-    .qr-copy code { font-size: clamp(0.56rem, 0.65vw, 0.74rem); color: #0f172a; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qr-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .qr-copy strong { font-size: clamp(0.74rem, 0.92vw, 1.02rem); color: #164e57; line-height: 1.1; }
+    .qr-copy span { font-size: clamp(0.58rem, 0.7vw, 0.78rem); color: #374151; line-height: 1.12; }
+    .qr-copy code { font-size: clamp(0.55rem, 0.64vw, 0.72rem); color: #0f172a; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Slides Extras */
     .extra-img-wrap { height: 100%; width: 100%; background: rgba(17, 24, 39, 0.88); border: 3px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -822,7 +823,7 @@
         }
         const byteSize = new Blob([JSON.stringify(payload)]).size;
         if (byteSize > MAX_FIRESTORE_BYTES) {
-          alert(`Salvo localmente, mas os dados passaram do limite de 1 MiB do Firestore (~${Math.round(byteSize / 1024)} KB). Remova imagens base64 das Telas Extras e use /imagens/nome.jpg.`);
+          alert(`Salvo localmente, mas os dados passaram do limite de 1 MiB do Firestore (~${Math.round(byteSize / 1024)} KB). Use /imagens/nome.jpg em vez de upload base64.`);
           return false;
         }
         try {
@@ -915,8 +916,21 @@
     }
     function applyBackground(dayData) {
       const bg = document.getElementById("custom-bg-layer");
-      if (dayData.bgImage) { bg.style.backgroundImage = `url('${dayData.bgImage}')`; bg.style.opacity = String(dayData.bgOpacity ?? 1); }
-      else bg.style.backgroundImage = "none";
+      const src = String(dayData.bgImage || "").trim();
+      if (src) {
+        const safeUrl = src.replace(/'/g, "%27");
+        bg.style.backgroundImage = `url('${safeUrl}')`;
+        bg.style.opacity = String(dayData.bgOpacity ?? 1);
+      } else {
+        bg.style.backgroundImage = "none";
+      }
+    }
+    function applyBgUrlFromInput() {
+      const inp = document.getElementById("bg-url-input");
+      if (!inp) return;
+      getEditorDayData().bgImage = inp.value.trim();
+      applyBackground(getEditorDayData());
+      renderTab();
     }
     function renderBrandHeader(key, dayData) {
       const custom = dayData.logosCustom?.[key];
@@ -1260,6 +1274,8 @@
       } else {
         const presets = [{ label: "Verde", hex: "#16a34a" }, { label: "Amarelo", hex: "#ca8a04" }, { label: "Azul", hex: "#0284c7" }, { label: "Roxo", hex: "#7c3aed" }, { label: "Coral", hex: "#ea580c" }];
         const cutoffHours = Math.round((getOvernightCutoffMin()) / 60);
+        const bgSrc = String(dData.bgImage || "");
+        const isDataUrl = bgSrc.startsWith("data:");
         body.innerHTML = `
           <div class="ed-card"><strong>Conta de Edição</strong><span style="font-size:0.84rem;color:#475569;">Autenticado como: <strong>${escapeHtml(currentUser?.email || "")}</strong> (gerenciado no Firebase Authentication).</span></div>
           <div class="ed-card">
@@ -1279,7 +1295,20 @@
           </div>
           <div class="ed-card"><strong>Cor do Highlight das Atividades</strong><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><input type="color" value="${week.highlightColor || "#16a34a"}" oninput="week.highlightColor=this.value;applyHighlightColor();render(true)" style="width:56px;height:36px;padding:2px;cursor:pointer;" />${presets.map(p => `<button class="btn btn-muted" onclick="week.highlightColor='${p.hex}';applyHighlightColor();renderTab();render(true)">${p.label}</button>`).join("")}</div></div>
           <div class="ed-card"><strong>Tempos de Rotação</strong><label>Tempo da tela de Programação (segundos): <input type="number" min="3" max="300" value="${dData.tempoProgramacao || 25}" onchange="getEditorDayData().tempoProgramacao=Number(this.value)||25" style="width:90px;margin-left:8px;" /></label></div>
-          <div class="ed-card"><strong>Plano de Fundo do Dia</strong><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><label class="btn btn-primary" style="cursor:pointer;">Subir fundo <input type="file" accept="image/*" hidden onchange="onBgImg(event)" /></label><button class="btn btn-muted" onclick="getEditorDayData().bgImage='';renderTab();render(true)">Fundo padrão</button><label style="font-size:0.86rem;">Opacidade: <input type="range" min="0.2" max="1" step="0.05" value="${dData.bgOpacity ?? 1}" oninput="getEditorDayData().bgOpacity=Number(this.value);applyBackground(getEditorDayData())" /></label></div>${dData.bgImage ? `<img src="${dData.bgImage}" class="preview-thumb" />` : ""}</div>
+          <div class="ed-card">
+            <strong>Plano de Fundo do Dia (GitHub / URL)</strong>
+            <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;">
+              <input id="bg-url-input" type="text" placeholder="/imagens/fundo-sol.jpg ou https://..." value="${isDataUrl ? "" : escapeHtml(bgSrc)}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBgUrlFromInput();}" />
+              <button class="btn btn-primary" onclick="applyBgUrlFromInput()">Aplicar endereço</button>
+              <button class="btn btn-muted" onclick="getEditorDayData().bgImage='';renderTab();render(true)">Fundo padrão</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <label class="btn btn-muted" style="cursor:pointer;" title="Evite em produção para não estourar o limite de 1 MiB do Firestore">Upload local (teste) <input type="file" accept="image/*" hidden onchange="onBgImg(event)" /></label>
+              <label style="font-size:0.86rem;">Opacidade: <input type="range" min="0.2" max="1" step="0.05" value="${dData.bgOpacity ?? 1}" oninput="getEditorDayData().bgOpacity=Number(this.value);applyBackground(getEditorDayData())" /></label>
+              <span style="font-size:0.8rem;color:#475569;">Suba o arquivo em <b>imagens/</b> no GitHub e use <code>/imagens/arquivo.jpg</code>.</span>
+            </div>
+            ${bgSrc ? `<img src="${escapeHtml(bgSrc)}" class="preview-thumb" />` : ""}
+          </div>
           <div class="ed-card"><strong>Título e Simulação de Horário</strong><label>Título: <input type="text" value="${escapeHtml(dData.titulo)}" onchange="getEditorDayData().titulo=this.value" style="width:100%;margin-top:4px;" /></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><label>Simular hora: <input type="time" value="${simTime || ""}" onchange="simTime=this.value||null;render(true)" /></label><button class="btn btn-muted" onclick="simTime=null;renderTab();render(true)">Hora real</button></div></div>`;
       }
     }
@@ -1337,7 +1366,7 @@
       toggleRainMode, closeAuthModal, submitEditorLogin, logoutEditor, closeEditor, selectEditorDay, duplicateDay, switchTab, renderTab,
       selectMobileGroup: g => { mobileGroup = g; document.querySelectorAll(".m-age-btn").forEach(b => b.classList.toggle("active", b.dataset.group === g)); renderMobile(); },
       selectMobileDay: d => { mobileSelectedDay = d; renderMobile(); },
-      toggleMobileVisibleDay, setMobileDaysPreset,
+      toggleMobileVisibleDay, setMobileDaysPreset, applyBgUrlFromInput,
       removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
       getEditorDayData, applyHighlightColor, render, toTimelineMin
     });

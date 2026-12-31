@@ -932,6 +932,13 @@
       applyBackground(getEditorDayData());
       renderTab();
     }
+    function applyDestaqueImgUrl(idx) {
+      const inp = document.getElementById(`hl-img-input-${idx}`);
+      if (!inp) return;
+      getEditorDayData().destaques[idx].img = inp.value.trim();
+      renderTab();
+      render(true);
+    }
     function renderBrandHeader(key, dayData) {
       const custom = dayData.logosCustom?.[key];
       return custom ? `<img class="custom-brand-img" src="${custom}" alt="${key}" />` : (BRAND_SVGS[key] || "");
@@ -1016,7 +1023,7 @@
         const hlHTML = (dayData.destaques || []).slice(0, 9).map(d => {
           const st = statusOf(d.hora, d.fim, null, nowTimelineMin);
           const tag = st === "done" ? "✓" : (st === "active" ? "AGORA" : "");
-          const media = d.img ? `<img src="${d.img}" alt="${escapeHtml(d.nome)}" />` : (SVG_ICONS[d.icon] || SVG_ICONS.sparkle);
+          const media = d.img ? `<img src="${escapeHtml(d.img)}" alt="${escapeHtml(d.nome)}" />` : (SVG_ICONS[d.icon] || SVG_ICONS.sparkle);
           return `<div class="hl-box ${st}"><span class="hl-tag">${tag}</span><div class="hl-icon">${media}</div><div class="hl-name">${escapeHtml(d.nome)}</div><div class="hl-meta">Às ${d.hora.replace(":", "h")}${d.local ? ` • ${escapeHtml(d.local)}` : ""}</div></div>`;
         }).join("");
 
@@ -1209,7 +1216,10 @@
       } else if (activeTab === "destaques") {
         const opts = Object.keys(SVG_ICONS).map(k => `<option value="${k}">${k}</option>`).join("");
         body.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>Destaques do Dia (até 9 cards)</strong><button class="btn btn-primary" onclick="getEditorDayData().destaques.push({hora:'14:00',fim:'15:00',nome:'',local:'',icon:'sparkle',img:''});renderTab()">+ Novo destaque</button></div>` +
-          dData.destaques.map((d, i) => `
+          dData.destaques.map((d, i) => {
+            const imgSrc = String(d.img || "");
+            const isDataUrl = imgSrc.startsWith("data:");
+            return `
             <div class="ed-card">
               <div style="display:grid;grid-template-columns:88px 88px 1.2fr 1fr 110px 40px;gap:8px;align-items:start;">
                 <input type="time" value="${d.hora}" onchange="getEditorDayData().destaques[${i}].hora=this.value" />
@@ -1219,11 +1229,17 @@
                 <select onchange="getEditorDayData().destaques[${i}].icon=this.value">${opts.replace(`value="${d.icon}"`, `value="${d.icon}" selected`)}</select>
                 <button class="btn-danger" onclick="getEditorDayData().destaques.splice(${i},1);renderTab()">✕</button>
               </div>
-              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <label class="btn btn-muted" style="cursor:pointer;">Subir imagem <input type="file" accept="image/*" hidden onchange="onDestaqueImg(${i}, event)" /></label>
-                ${d.img ? `<img src="${d.img}" class="preview-thumb" style="max-height:50px;" /><button class="btn btn-muted" onclick="getEditorDayData().destaques[${i}].img='';renderTab()">Remover</button>` : `<span style="font-size:0.82rem;color:#64748b;">Ícone SVG (${d.icon}) • Ctrl+Enter quebra linha</span>`}
+              <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;">
+                <input id="hl-img-input-${i}" type="text" placeholder="/imagens/icone-tenis.png ou https://..." value="${isDataUrl ? "" : escapeHtml(imgSrc)}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDestaqueImgUrl(${i});}" />
+                <button class="btn btn-primary" onclick="applyDestaqueImgUrl(${i})">Aplicar</button>
+                ${imgSrc ? `<button class="btn btn-muted" onclick="getEditorDayData().destaques[${i}].img='';renderTab();render(true)">Usar SVG</button>` : `<span style="font-size:0.8rem;color:#64748b;">SVG (${d.icon})</span>`}
               </div>
-            </div>`).join("");
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <label class="btn btn-muted" style="cursor:pointer;" title="Evite em produção para não estourar o limite do Firestore">Upload local (teste) <input type="file" accept="image/*" hidden onchange="onDestaqueImg(${i}, event)" /></label>
+                ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" class="preview-thumb" style="max-height:50px;" />` : `<span style="font-size:0.8rem;color:#64748b;">Ctrl+Enter quebra linha no texto</span>`}
+              </div>
+            </div>`;
+          }).join("");
         body.querySelectorAll(".hl-multi-ta").forEach(ta => {
           autoResizeTextarea(ta);
           ta.addEventListener("keydown", ev => {
@@ -1366,7 +1382,7 @@
       toggleRainMode, closeAuthModal, submitEditorLogin, logoutEditor, closeEditor, selectEditorDay, duplicateDay, switchTab, renderTab,
       selectMobileGroup: g => { mobileGroup = g; document.querySelectorAll(".m-age-btn").forEach(b => b.classList.toggle("active", b.dataset.group === g)); renderMobile(); },
       selectMobileDay: d => { mobileSelectedDay = d; renderMobile(); },
-      toggleMobileVisibleDay, setMobileDaysPreset, applyBgUrlFromInput,
+      toggleMobileVisibleDay, setMobileDaysPreset, applyBgUrlFromInput, applyDestaqueImgUrl,
       removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
       getEditorDayData, applyHighlightColor, render, toTimelineMin
     });

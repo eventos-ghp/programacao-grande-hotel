@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Programação de Lazer — TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <style>
     :root {
       --ink: #111827;
@@ -249,7 +250,7 @@
     .brand-head svg { height: 100%; max-height: 40px; width: auto; max-width: 100%; display: block; }
     .brand-head img.custom-brand-img { max-height: 38px; max-width: 100%; object-fit: contain; }
     .window-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #d1d5db; padding-bottom: 3px; margin-bottom: 4px; flex-shrink: 0; }
-    .hdr-destaques { color: #111827; text-transform: uppercase; font-size: clamp(0.95rem, 1.3vw, 1.5rem); font-weight: 900; }
+    .hdr-destaques { color: #111827; text-transform: uppercase; font-size: clamp(0.9rem, 1.2vw, 1.38rem); font-weight: 900; }
     .rows { display: flex; flex-direction: column; justify-content: space-between; gap: 1px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
     .rows::-webkit-scrollbar { display: none; }
     .row { display: grid; grid-template-columns: 16px clamp(40px, 3.6vw, 58px) 1fr; align-items: center; gap: 4px; padding: 1px 4px; border-radius: 3px; font-size: clamp(0.66rem, 0.84vw, 1.02rem); line-height: 1.14; border: 1px solid transparent; }
@@ -266,19 +267,90 @@
     .footnote { font-size: clamp(0.56rem, 0.66vw, 0.8rem); font-weight: 700; color: #374151; text-align: left; margin-top: 2px; padding-top: 2px; border-top: 1px dashed #cbd5e1; flex-shrink: 0; line-height: 1.15; }
     .footnote-item { display: inline; margin-right: 10px; }
 
-    .highlights-panel { background: rgba(255, 255, 255, 0.96); border: 3px solid var(--border); border-radius: 6px; padding: clamp(6px, 0.8vh, 11px) clamp(8px, 0.9vw, 13px); display: flex; flex-direction: column; height: 100%; min-height: 0; box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14); }
-    .hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: clamp(5px, 0.55vw, 10px); flex: 1; min-height: 0; margin-top: 4px; }
-    .hl-box { border: 2px solid #e5e7eb; border-radius: 10px; padding: clamp(4px, 0.45vw, 7px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; position: relative; background: #fafafa; min-height: 0; overflow: hidden; }
-    .hl-icon { width: clamp(34px, 4vw, 72px); height: clamp(34px, 4vw, 72px); border-radius: 12px; background: #e6f4f1; border: 2px solid #135d66; color: #135d66; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
-    .hl-icon svg { width: 62%; height: 62%; }
+    /* COLUNA DIREITA: DESTAQUES REDUZIDOS + QR CODE INFERIOR */
+    .highlights-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      padding: clamp(5px, 0.65vh, 9px) clamp(7px, 0.8vw, 11px);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      gap: 6px;
+      box-shadow: 4px 4px 0 rgba(17, 24, 39, 0.14);
+    }
+    .hl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: clamp(4px, 0.45vw, 7px);
+      flex: 1;
+      min-height: 0;
+    }
+    .hl-box {
+      border: 1.8px solid #e5e7eb;
+      border-radius: 8px;
+      padding: clamp(3px, 0.35vw, 5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1px;
+      position: relative;
+      background: #fafafa;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .hl-icon {
+      width: clamp(26px, 2.7vw, 46px);
+      height: clamp(26px, 2.7vw, 46px);
+      border-radius: 9px;
+      background: #e6f4f1;
+      border: 1.5px solid #135d66;
+      color: #135d66;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hl-icon svg { width: 60%; height: 60%; }
     .hl-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .hl-name { font-size: clamp(0.68rem, 0.84vw, 1.02rem); font-weight: 800; line-height: 1.08; white-space: pre-line; }
-    .hl-meta { font-size: clamp(0.6rem, 0.72vw, 0.88rem); font-weight: 600; color: #374151; line-height: 1.1; white-space: pre-line; }
-    .hl-tag { position: absolute; top: 4px; right: 4px; font-size: clamp(0.55rem, 0.64vw, 0.76rem); font-weight: 900; padding: 2px 6px; border-radius: 999px; display: none; }
+    .hl-name { font-size: clamp(0.58rem, 0.7vw, 0.86rem); font-weight: 800; line-height: 1.05; white-space: pre-line; }
+    .hl-meta { font-size: clamp(0.52rem, 0.6vw, 0.74rem); font-weight: 600; color: #374151; line-height: 1.05; white-space: pre-line; }
+    .hl-tag { position: absolute; top: 3px; right: 3px; font-size: clamp(0.48rem, 0.56vw, 0.66rem); font-weight: 900; padding: 1px 5px; border-radius: 999px; display: none; }
     .hl-box.done { opacity: 0.65; background: #f3f4f6; }
     .hl-box.done .hl-tag { display: block; background: var(--ok); color: #fff; }
-    .hl-box.active { background: var(--hl-bg); border-color: var(--hl-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-border) 28%, transparent); }
+    .hl-box.active { background: var(--hl-bg); border-color: var(--hl-border); box-shadow: 0 0 0 2px color-mix(in srgb, var(--hl-border) 28%, transparent); }
     .hl-box.active .hl-tag { display: block; background: var(--hl-border); color: #fff; }
+
+    .qr-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .qr-box {
+      width: clamp(72px, 6.6vw, 102px);
+      height: clamp(72px, 6.6vw, 102px);
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .qr-box svg, .qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .qr-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .qr-copy strong { font-size: clamp(0.76rem, 0.95vw, 1.06rem); color: #164e57; line-height: 1.1; }
+    .qr-copy span { font-size: clamp(0.6rem, 0.72vw, 0.82rem); color: #374151; line-height: 1.15; }
+    .qr-copy code { font-size: clamp(0.56rem, 0.65vw, 0.74rem); color: #0f172a; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Slides Extras */
     .extra-img-wrap { height: 100%; width: 100%; background: rgba(17, 24, 39, 0.88); border: 3px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -487,6 +559,7 @@
     const STORAGE_KEY = "gh_lazer_semana_v4";
     const MAX_FIRESTORE_BYTES = 950_000;
     const WEATHER_COORDS = { lat: -22.5986, lon: -47.5153 };
+    const PUBLIC_APP_URL = "https://programacao-grande-hotel.vercel.app/";
     const DAYS = [
       { key: "seg", label: "Seg", full: "Segunda-feira" },
       { key: "ter", label: "Ter", full: "Terça-feira" },
@@ -516,6 +589,25 @@
       music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
       paint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 3 8 13l3 3L21 6z"/><path d="M8 13c-3 0-5 2-5 5 2 0 5-1 5-5z"/></svg>`
     };
+
+    function buildQrSvg(text) {
+      if (typeof window.qrcode !== "function") return "";
+      const qr = window.qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+    }
+
+    function renderTvQrCode() {
+      const box = document.getElementById("tv-qr-box");
+      if (!box) return;
+      const svg = buildQrSvg(PUBLIC_APP_URL);
+      if (svg) {
+        box.innerHTML = svg;
+        return;
+      }
+      box.innerHTML = `<img src="/imagens/qr-programacao.png" alt="QR Code da programação" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Link indisponível',style:'font-size:11px;font-weight:700;text-align:center'}))" />`;
+    }
 
     function weatherCodeInfo(code) {
       if (code === 0) return { icon: "☀️", label: "Limpo" };
@@ -914,12 +1006,23 @@
           return `<div class="hl-box ${st}"><span class="hl-tag">${tag}</span><div class="hl-icon">${media}</div><div class="hl-name">${escapeHtml(d.nome)}</div><div class="hl-meta">Às ${d.hora.replace(":", "h")}${d.local ? ` • ${escapeHtml(d.local)}` : ""}</div></div>`;
         }).join("");
 
-        let html = `<div class="slide ${slideIdx === 0 ? "active" : ""}"><div class="main-grid"><div class="quads-grid">${quadsHTML}</div><aside class="highlights-panel"><div class="window-head"><h2 class="hdr-destaques">Destaques do Dia</h2></div><div class="hl-grid">${hlHTML}</div></aside></div></div>`;
+        const qrHTML = `
+          <div class="qr-panel">
+            <div class="qr-box" id="tv-qr-box" aria-label="QR Code da programação"></div>
+            <div class="qr-copy">
+              <strong>Acesse no celular</strong>
+              <span>Aponte a câmera para ver a programação completa</span>
+              <code>programacao-grande-hotel.vercel.app</code>
+            </div>
+          </div>`;
+
+        let html = `<div class="slide ${slideIdx === 0 ? "active" : ""}"><div class="main-grid"><div class="quads-grid">${quadsHTML}</div><aside class="highlights-panel"><div class="window-head"><h2 class="hdr-destaques">Destaques do Dia</h2></div><div class="hl-grid">${hlHTML}</div>${qrHTML}</aside></div></div>`;
         (dayData.extras || []).forEach((ex, i) => {
           const idx = i + 1;
           html += `<div class="slide ${slideIdx === idx ? "active" : ""}"><div class="extra-img-wrap">${ex.img ? `<img src="${escapeHtml(ex.img)}" alt="${escapeHtml(ex.titulo)}" />` : `<div class="extra-empty">${escapeHtml(ex.titulo)}<br/><small style="font-weight:400;opacity:0.8">Informe /imagens/nome.jpg em Ctrl+E → Telas Extras</small></div>`}</div></div>`;
         });
         document.getElementById("slides-wrap").innerHTML = html;
+        renderTvQrCode();
       }
       document.getElementById("slide-indicators").innerHTML = Array.from({ length: totalSlides }).map((_, i) => `<span class="ind-pill ${i === slideIdx ? "active" : ""}"></span>`).join("");
     }

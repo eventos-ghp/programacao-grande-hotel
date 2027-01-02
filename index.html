@@ -374,6 +374,82 @@
     .auth-card input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.98rem; }
     .auth-err { color: #dc2626; font-size: 0.85rem; font-weight: 700; min-height: 18px; }
 
+    /* MODAL SELETOR DE ÍCONES */
+    #icon-picker-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2600;
+      padding: 16px;
+    }
+    #icon-picker-modal.open { display: flex; }
+    .picker-card {
+      width: min(760px, 95vw);
+      max-height: 86vh;
+      background: #fff;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.38);
+    }
+    .picker-head {
+      background: #164e57;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .picker-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .icon-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+    .icon-lib-item {
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .icon-lib-item:hover { border-color: #164e57; background: #ecfdf5; transform: translateY(-1px); }
+    .icon-lib-item img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; }
+    .icon-lib-item span { font-size: 0.76rem; font-weight: 700; text-align: center; color: #1e293b; word-break: break-word; line-height: 1.15; }
+    .icon-lib-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      border: none;
+      background: #ef4444;
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
     /* EDITOR */
     #editor { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
     #editor.open { display: flex; }
@@ -493,6 +569,36 @@
         <button type="submit" id="auth-submit-btn" class="btn btn-primary">Entrar</button>
       </div>
     </form>
+  </div>
+
+  <!-- MODAL SELETOR DE ÍCONES PRÉ-CADASTRADOS -->
+  <div id="icon-picker-modal">
+    <div class="picker-card">
+      <div class="picker-head">
+        <strong>Biblioteca de Ícones dos Destaques</strong>
+        <button class="btn btn-muted" onclick="closeIconPicker()">Fechar</button>
+      </div>
+      <div class="picker-body">
+        <div class="ed-card">
+          <strong>Adicionar novo ícone à biblioteca</strong>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center;">
+            <input id="lib-icon-name" type="text" placeholder="Nome (ex.: Tênis)" />
+            <input id="lib-icon-url" type="text" placeholder="/imagens/icones/tenis.png ou https://..." onkeydown="if(event.key==='Enter'){event.preventDefault();addIconUrlToLibrary();}" />
+            <button class="btn btn-primary" onclick="addIconUrlToLibrary()">+ Adicionar URL</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label class="btn btn-warn" style="cursor:pointer;">
+              Fazer Upload <input type="file" accept="image/*" hidden onchange="onLibraryIconUpload(event)" />
+            </label>
+            <span style="font-size:0.8rem;color:#475569;">Prefira endereços do GitHub (<code>/imagens/icones/...</code>) para manter o Firestore leve.</span>
+          </div>
+        </div>
+        <div>
+          <strong style="display:block;margin-bottom:8px;font-size:0.9rem;color:#164e57;">Clique em um ícone para aplicar neste destaque:</strong>
+          <div class="icon-lib-grid" id="icon-lib-grid"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- EDITOR -->
@@ -711,6 +817,8 @@
         overnightCutoffMin: 360,
         mobileVisibleDays: DAYS.map(d => d.key),
         highlightColor: "#16a34a",
+        globalBg: { image: "", opacity: 1 },
+        iconLibrary: [],
         rainMode: { active: false, dayKey: getCalendarDayKey() },
         sol,
         chuva
@@ -749,6 +857,16 @@
         ? merged.mobileVisibleDays.filter(k => validKeys.has(k))
         : def.mobileVisibleDays;
       merged.highlightColor = merged.highlightColor || "#16a34a";
+      merged.globalBg = {
+        image: typeof raw.globalBg?.image === "string" ? raw.globalBg.image : "",
+        opacity: Number.isFinite(Number(raw.globalBg?.opacity)) ? Math.max(0.2, Math.min(1, Number(raw.globalBg.opacity))) : 1
+      };
+      merged.iconLibrary = Array.isArray(raw.iconLibrary)
+        ? raw.iconLibrary.filter(item => item && typeof item.url === "string" && item.url.trim()).map(item => ({
+            name: String(item.name || "Ícone").trim(),
+            url: item.url.trim()
+          }))
+        : [];
       merged.rainMode = merged.rainMode || { active: false, dayKey: getEffectiveDayKey(new Date(), merged) };
       merged.sol = merged.sol || def.sol;
       merged.chuva = merged.chuva || def.chuva;
@@ -843,6 +961,7 @@
     let editorDay = week.manualDay || "seg", editorWeather = "sol", activeTab = "mini", mobileGroup = "mini";
     let mobileSelectedDay = getEffectiveDayKey();
     let slideIdx = 0, slideElapsedMs = 0, simTime = null, lastEffectiveDayKey = getEffectiveDayKey();
+    let iconPickerTargetIdx = null;
 
     function checkRainDayRollover() {
       const effDay = getEffectiveDayKey();
@@ -916,11 +1035,13 @@
     }
     function applyBackground(dayData) {
       const bg = document.getElementById("custom-bg-layer");
-      const src = String(dayData.bgImage || "").trim();
+      const globalImg = String(week.globalBg?.image || "").trim();
+      const src = globalImg || String(dayData?.bgImage || "").trim();
+      const opacity = globalImg ? (week.globalBg?.opacity ?? 1) : (dayData?.bgOpacity ?? 1);
       if (src) {
         const safeUrl = src.replace(/'/g, "%27");
         bg.style.backgroundImage = `url('${safeUrl}')`;
-        bg.style.opacity = String(dayData.bgOpacity ?? 1);
+        bg.style.opacity = String(opacity);
       } else {
         bg.style.backgroundImage = "none";
       }
@@ -928,7 +1049,8 @@
     function applyBgUrlFromInput() {
       const inp = document.getElementById("bg-url-input");
       if (!inp) return;
-      getEditorDayData().bgImage = inp.value.trim();
+      week.globalBg = week.globalBg || { image: "", opacity: 1 };
+      week.globalBg.image = inp.value.trim();
       applyBackground(getEditorDayData());
       renderTab();
     }
@@ -939,6 +1061,71 @@
       renderTab();
       render(true);
     }
+
+    /* BIBLIOTECA / SELETOR DE ÍCONES */
+    function openIconPicker(idx) {
+      iconPickerTargetIdx = idx;
+      renderIconLibrary();
+      document.getElementById("icon-picker-modal").classList.add("open");
+    }
+    function closeIconPicker() {
+      iconPickerTargetIdx = null;
+      document.getElementById("icon-picker-modal").classList.remove("open");
+    }
+    function renderIconLibrary() {
+      const grid = document.getElementById("icon-lib-grid");
+      if (!grid) return;
+      const lib = Array.isArray(week.iconLibrary) ? week.iconLibrary : [];
+      if (!lib.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#64748b;font-weight:600;border:1.5px dashed #cbd5e1;border-radius:10px;">Nenhum ícone salvo na biblioteca ainda. Adicione por endereço do GitHub ou faça upload acima.</div>`;
+        return;
+      }
+      grid.innerHTML = lib.map((item, i) => `
+        <div class="icon-lib-item" onclick="selectLibraryIcon(${i})" title="Aplicar ${escapeHtml(item.name)}">
+          <button type="button" class="icon-lib-del" title="Excluir da biblioteca" onclick="event.stopPropagation();deleteLibraryIcon(${i})">✕</button>
+          <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.name)}" />
+          <span>${escapeHtml(item.name)}</span>
+        </div>`).join("");
+    }
+    function selectLibraryIcon(libIdx) {
+      const item = week.iconLibrary?.[libIdx];
+      if (!item || iconPickerTargetIdx === null) return;
+      getEditorDayData().destaques[iconPickerTargetIdx].img = item.url;
+      closeIconPicker();
+      renderTab();
+      render(true);
+    }
+    function addIconUrlToLibrary() {
+      const nameInp = document.getElementById("lib-icon-name");
+      const urlInp = document.getElementById("lib-icon-url");
+      const url = (urlInp?.value || "").trim();
+      if (!url) return alert("Informe o endereço do ícone (ex.: /imagens/icones/tenis.png).");
+      const name = (nameInp?.value || "").trim() || url.split("/").pop().split(".")[0] || "Ícone";
+      week.iconLibrary = Array.isArray(week.iconLibrary) ? week.iconLibrary : [];
+      week.iconLibrary.push({ name, url });
+      if (nameInp) nameInp.value = "";
+      if (urlInp) urlInp.value = "";
+      renderIconLibrary();
+    }
+    function onLibraryIconUpload(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const nameInp = document.getElementById("lib-icon-name");
+      const defaultName = f.name.replace(/\.[^.]+$/, "");
+      readRawIfLight(f, 350_000, 320, 320, 0.85, dataUrl => {
+        week.iconLibrary = Array.isArray(week.iconLibrary) ? week.iconLibrary : [];
+        week.iconLibrary.push({ name: (nameInp?.value || "").trim() || defaultName || "Ícone", url: dataUrl });
+        if (nameInp) nameInp.value = "";
+        renderIconLibrary();
+      });
+      ev.target.value = "";
+    }
+    function deleteLibraryIcon(libIdx) {
+      if (!confirm("Remover este ícone da biblioteca?")) return;
+      week.iconLibrary.splice(libIdx, 1);
+      renderIconLibrary();
+    }
+
     function renderBrandHeader(key, dayData) {
       const custom = dayData.logosCustom?.[key];
       return custom ? `<img class="custom-brand-img" src="${custom}" alt="${key}" />` : (BRAND_SVGS[key] || "");
@@ -1133,7 +1320,12 @@
       document.getElementById("editor").classList.add("open");
       renderDayBar(); renderTab();
     }
-    function closeEditor() { document.getElementById("editor").classList.remove("open"); slideElapsedMs = 0; render(true); }
+    function closeEditor() {
+      closeIconPicker();
+      document.getElementById("editor").classList.remove("open");
+      slideElapsedMs = 0;
+      render(true);
+    }
 
     function selectEditorDay(dayKey, weather) {
       editorDay = dayKey; editorWeather = weather; week.manualDay = dayKey;
@@ -1148,19 +1340,34 @@
         <div class="ed-dayrow">${solButtons}<span class="weather-icon-badge" title="Programação Sol">☀️</span></div>
         <div class="ed-dayrow">${chuvaButtons}<span class="weather-icon-badge" title="Programação Chuva">🌧️</span>
           <span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:0.84rem;font-weight:700;flex-wrap:wrap;">
-            Duplicar para: <select id="dup-target">${opts}</select>
+            Para: <select id="dup-target">${opts}</select>
             <select id="dup-weather"><option value="sol">☀️ Sol</option><option value="chuva">🌧️ Chuva</option></select>
-            <button class="btn btn-warn" onclick="duplicateDay()">Duplicar</button>
+            <button class="btn btn-warn" onclick="duplicateDay('all')" title="Copia toda a programação do dia">Duplicar Dia</button>
+            <button class="btn btn-primary" onclick="duplicateDay('destaques')" title="Copia apenas os Destaques">Copiar Destaques</button>
+            <button class="btn btn-primary" onclick="duplicateDay('extras')" title="Copia apenas as Telas Extras">Copiar Extras</button>
           </span>
         </div>`;
     }
-    function duplicateDay() {
-      const targetDay = document.getElementById("dup-target").value, targetWeather = document.getElementById("dup-weather").value;
-      if (targetDay === editorDay && targetWeather === editorWeather) return alert("Escolha outro dia ou clima para duplicar.");
+    function duplicateDay(scope = "all") {
+      const targetDay = document.getElementById("dup-target").value;
+      const targetWeather = document.getElementById("dup-weather").value;
+      if (targetDay === editorDay && targetWeather === editorWeather) return alert("Escolha outro dia ou clima de destino.");
       const targetInfo = DAYS.find(d => d.key === targetDay);
-      week[targetWeather][targetDay] = structuredClone(week[editorWeather][editorDay]);
-      week[targetWeather][targetDay].titulo = `Programação — ${targetInfo.full} — ${targetWeather === "chuva" ? "Chuva" : "Sol"}`;
-      alert(`Duplicado para ${targetInfo.full} (${targetWeather === "chuva" ? "Chuva" : "Sol"})!`);
+      const src = week[editorWeather][editorDay];
+      const dst = week[targetWeather][targetDay];
+      const weatherText = targetWeather === "chuva" ? "Chuva" : "Sol";
+      if (scope === "destaques") {
+        dst.destaques = structuredClone(src.destaques || []);
+        alert(`Destaques copiados para ${targetInfo.full} (${weatherText})!`);
+      } else if (scope === "extras") {
+        dst.extras = structuredClone(src.extras || []);
+        alert(`Telas Extras copiadas para ${targetInfo.full} (${weatherText})!`);
+      } else {
+        week[targetWeather][targetDay] = structuredClone(src);
+        week[targetWeather][targetDay].titulo = `Programação — ${targetInfo.full} — ${weatherText}`;
+        alert(`Dia duplicado para ${targetInfo.full} (${weatherText})!`);
+      }
+      render(true);
     }
     function switchTab(t) { activeTab = t; document.querySelectorAll(".ed-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t)); renderTab(); }
 
@@ -1229,13 +1436,14 @@
                 <select onchange="getEditorDayData().destaques[${i}].icon=this.value">${opts.replace(`value="${d.icon}"`, `value="${d.icon}" selected`)}</select>
                 <button class="btn-danger" onclick="getEditorDayData().destaques.splice(${i},1);renderTab()">✕</button>
               </div>
-              <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;">
-                <input id="hl-img-input-${i}" type="text" placeholder="/imagens/icone-tenis.png ou https://..." value="${isDataUrl ? "" : escapeHtml(imgSrc)}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDestaqueImgUrl(${i});}" />
+              <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;">
+                <input id="hl-img-input-${i}" type="text" placeholder="/imagens/icones/tenis.png ou https://..." value="${isDataUrl ? "" : escapeHtml(imgSrc)}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDestaqueImgUrl(${i});}" />
                 <button class="btn btn-primary" onclick="applyDestaqueImgUrl(${i})">Aplicar</button>
+                <button class="btn btn-warn" onclick="openIconPicker(${i})">📚 Escolher ícone</button>
                 ${imgSrc ? `<button class="btn btn-muted" onclick="getEditorDayData().destaques[${i}].img='';renderTab();render(true)">Usar SVG</button>` : `<span style="font-size:0.8rem;color:#64748b;">SVG (${d.icon})</span>`}
               </div>
               <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <label class="btn btn-muted" style="cursor:pointer;" title="Evite em produção para não estourar o limite do Firestore">Upload local (teste) <input type="file" accept="image/*" hidden onchange="onDestaqueImg(${i}, event)" /></label>
+                <label class="btn btn-muted" style="cursor:pointer;" title="Evite em produção para não estourar o limite do Firestore">Upload local <input type="file" accept="image/*" hidden onchange="onDestaqueImg(${i}, event)" /></label>
                 ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" class="preview-thumb" style="max-height:50px;" />` : `<span style="font-size:0.8rem;color:#64748b;">Ctrl+Enter quebra linha no texto</span>`}
               </div>
             </div>`;
@@ -1290,7 +1498,7 @@
       } else {
         const presets = [{ label: "Verde", hex: "#16a34a" }, { label: "Amarelo", hex: "#ca8a04" }, { label: "Azul", hex: "#0284c7" }, { label: "Roxo", hex: "#7c3aed" }, { label: "Coral", hex: "#ea580c" }];
         const cutoffHours = Math.round((getOvernightCutoffMin()) / 60);
-        const bgSrc = String(dData.bgImage || "");
+        const bgSrc = String(week.globalBg?.image || "");
         const isDataUrl = bgSrc.startsWith("data:");
         body.innerHTML = `
           <div class="ed-card"><strong>Conta de Edição</strong><span style="font-size:0.84rem;color:#475569;">Autenticado como: <strong>${escapeHtml(currentUser?.email || "")}</strong> (gerenciado no Firebase Authentication).</span></div>
@@ -1312,16 +1520,16 @@
           <div class="ed-card"><strong>Cor do Highlight das Atividades</strong><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><input type="color" value="${week.highlightColor || "#16a34a"}" oninput="week.highlightColor=this.value;applyHighlightColor();render(true)" style="width:56px;height:36px;padding:2px;cursor:pointer;" />${presets.map(p => `<button class="btn btn-muted" onclick="week.highlightColor='${p.hex}';applyHighlightColor();renderTab();render(true)">${p.label}</button>`).join("")}</div></div>
           <div class="ed-card"><strong>Tempos de Rotação</strong><label>Tempo da tela de Programação (segundos): <input type="number" min="3" max="300" value="${dData.tempoProgramacao || 25}" onchange="getEditorDayData().tempoProgramacao=Number(this.value)||25" style="width:90px;margin-left:8px;" /></label></div>
           <div class="ed-card">
-            <strong>Plano de Fundo do Dia (GitHub / URL)</strong>
+            <strong>Plano de Fundo Global (vale para todos os dias)</strong>
             <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;">
               <input id="bg-url-input" type="text" placeholder="/imagens/fundo-sol.jpg ou https://..." value="${isDataUrl ? "" : escapeHtml(bgSrc)}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyBgUrlFromInput();}" />
-              <button class="btn btn-primary" onclick="applyBgUrlFromInput()">Aplicar endereço</button>
-              <button class="btn btn-muted" onclick="getEditorDayData().bgImage='';renderTab();render(true)">Fundo padrão</button>
+              <button class="btn btn-primary" onclick="applyBgUrlFromInput()">Aplicar para todos</button>
+              <button class="btn btn-muted" onclick="week.globalBg={image:'',opacity:1};renderTab();render(true)">Fundo padrão</button>
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
               <label class="btn btn-muted" style="cursor:pointer;" title="Evite em produção para não estourar o limite de 1 MiB do Firestore">Upload local (teste) <input type="file" accept="image/*" hidden onchange="onBgImg(event)" /></label>
-              <label style="font-size:0.86rem;">Opacidade: <input type="range" min="0.2" max="1" step="0.05" value="${dData.bgOpacity ?? 1}" oninput="getEditorDayData().bgOpacity=Number(this.value);applyBackground(getEditorDayData())" /></label>
-              <span style="font-size:0.8rem;color:#475569;">Suba o arquivo em <b>imagens/</b> no GitHub e use <code>/imagens/arquivo.jpg</code>.</span>
+              <label style="font-size:0.86rem;">Opacidade: <input type="range" min="0.2" max="1" step="0.05" value="${week.globalBg?.opacity ?? 1}" oninput="week.globalBg.opacity=Number(this.value);applyBackground(getEditorDayData())" /></label>
+              <span style="font-size:0.8rem;color:#475569;">Alterou aqui, atualiza todos os dias automaticamente.</span>
             </div>
             ${bgSrc ? `<img src="${escapeHtml(bgSrc)}" class="preview-thumb" />` : ""}
           </div>
@@ -1333,7 +1541,7 @@
     function onLogoImg(key, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_500_000, 520, 140, 0.88, r => { getEditorDayData().logosCustom[key] = r; renderTab(); }); }
     function onDestaqueImg(i, ev) { const f = ev.target.files?.[0]; if (f) readRawIfLight(f, 1_000_000, 480, 480, 0.86, r => { getEditorDayData().destaques[i].img = r; renderTab(); }); }
     function onExtraImg(i, ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1280, 720, 0.65, r => { getEditorDayData().extras[i].img = r; renderTab(); }); }
-    function onBgImg(ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1920, 1080, 0.75, r => { getEditorDayData().bgImage = r; renderTab(); applyBackground(getEditorDayData()); }); }
+    function onBgImg(ev) { const f = ev.target.files?.[0]; if (f) compressImage(f, 1920, 1080, 0.75, r => { week.globalBg = week.globalBg || { image: "", opacity: 1 }; week.globalBg.image = r; renderTab(); applyBackground(getEditorDayData()); }); }
 
     function downloadCSVTemplate() {
       const lines = ["dia;clima;faixa;hora;atividade;local;obs", "seg;sol;mini;10:00;Encontro com Tios;Frente ao Hotel;", "seg;chuva;mini;10:00;Caça ao Tesouro;Salão de Jogos;", "seg;sol;adultos;10:00;Clínica de Tênis;Quadras de Tênis;Vagas limitadas"];
@@ -1383,6 +1591,7 @@
       selectMobileGroup: g => { mobileGroup = g; document.querySelectorAll(".m-age-btn").forEach(b => b.classList.toggle("active", b.dataset.group === g)); renderMobile(); },
       selectMobileDay: d => { mobileSelectedDay = d; renderMobile(); },
       toggleMobileVisibleDay, setMobileDaysPreset, applyBgUrlFromInput, applyDestaqueImgUrl,
+      openIconPicker, closeIconPicker, selectLibraryIcon, addIconUrlToLibrary, onLibraryIconUpload, deleteLibraryIcon,
       removeItem, onLogoImg, onDestaqueImg, onExtraImg, onBgImg, downloadCSVTemplate, importCSV, saveAndClose,
       getEditorDayData, applyHighlightColor, render, toTimelineMin
     });
